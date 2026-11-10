@@ -2800,6 +2800,19 @@
   ]
  },
  {
+  "id": "E240",
+  "date": "2026-11-10",
+  "question": "Can we build a cross-platform author panel with views on YouTube and X?",
+  "setup": "Top 200 YouTube authors read for X links in /about; matched channels: last 20 videos + up to 10 recent X posts",
+  "result": "82 authors link X; 1,578 YouTube + 400 X posts with views; 51 authors on both; author-level Spearman 0.505 (X post vs author YouTube median 0.494); $2.00",
+  "type": "finding",
+  "where": "`src/panel_check_yt.py`, `src/panel_collect2.py`",
+  "paths": [
+   "src/panel_check_yt.py",
+   "src/panel_collect2.py"
+  ]
+ },
+ {
   "id": "E233",
   "date": "2026-11-09",
   "question": "Are the export X views or our read wrong, and are YouTube zero likes real?",
