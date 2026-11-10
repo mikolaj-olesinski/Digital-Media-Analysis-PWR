@@ -41,6 +41,11 @@ S = {
   "s7b": ["YouTube: 11 of 22 fresh top-1% posts are also in the export top 1%",
           "X: 9 of 15; stale counts misplace the viral list",
           "Asks: read views with reactions; keep missing as missing; keep author history; YouTube Data API key"],
+  "s8": "How the numbers were produced",
+  "s8b": ["One request per post: views, likes, comments from the same moment",
+          "Public pages only; no login except the IG sample and the TikTok 500-post pilot",
+          "Paid X API used only to validate the free read (50 posts, $0.25); author panel $2.00",
+          "Rank checks: Spearman and top-1% overlap; no model is fitted in this deck"],
  },
  "pl": {
   "title": "Co eksport Brand24 mówi, a czego nie mówi o zasięgu",
@@ -71,6 +76,11 @@ S = {
   "s7b": ["YouTube: 11 z 22 świeżych postów top 1% jest też w top 1% eksportu",
           "X: 9 z 15; stare liczniki mylą listę viral",
           "Prośby: czytać wyświetlenia z reakcjami; brak = brak; historia autora; klucz YouTube Data API"],
+  "s8": "Jak powstały te liczby",
+  "s8b": ["Jedno żądanie na post: wyświetlenia, lajki, komentarze z tego samego momentu",
+          "Tylko publiczne strony; bez loginu poza próbką IG i pilotem 500 postów TikToka",
+          "Płatne API X tylko do walidacji darmowego odczytu (50 postów, 0,25 USD); panel autorów 2,00 USD",
+          "Kontrole rang: Spearman i nakładka top 1%; w tym decku nie ma dopasowywania modelu"],
  },
 }[LANG]
 
@@ -117,5 +127,32 @@ tbl.cell(0,0).text = "brand"; tbl.cell(0,1).text = "platform"
 for i,(b,p) in enumerate(rows,1):
     tbl.cell(i,0).text = b; tbl.cell(i,1).text = p
 s = prs.slides.add_slide(BLANK); add_title(s, S["s7"]); add_bullets(s, S["s7b"], width=8.5, top=1.7)
+s = prs.slides.add_slide(BLANK); add_title(s, S["s8"]); add_bullets(s, S["s8b"], width=10.5, top=1.7)
+
+NOTES = {
+ "en": [
+  "Frame: we asked what Brand24 can trust in its own export; every slide is a comparison against a fresh public read.",
+  "Coverage: FB only shows views on videos; IG needed a logged-in sample; TikTok is a 500-post pilot.",
+  "The export is not wrong at random: it is stale. The paid API and FxTwitter agree, the export does not.",
+  "With the export's reactions the Facebook rule is x4.1 off; fresh reactions bring the model to 0.385 MAE.",
+  "The panel is creator-centric: 51 YouTube creators who link X. The 0.505 correlation is the cross-platform prior.",
+  "Off-brand examples are real posts containing the brand string but not about the brand; labels are AI until human-checked.",
+  "Stale counts reorder the viral list; do not use the export to rank the top 1%.",
+  "Methods and costs; we can reproduce every number from the scripts and the local files.",
+ ],
+ "pl": [
+  "Rama: pytamy, czemu w eksporcie Brand24 można ufać; każdy slajd to porównanie ze świeżym publicznym odczytem.",
+  "Pokrycie: FB pokazuje wyświetlenia tylko dla filmów; IG wymagał zalogowanej próbki; TikTok to pilot 500 postów.",
+  "Eksport nie jest losowo błędny: jest nieaktualny. Płatne API i FxTwitter się zgadzają, eksport nie.",
+  "Na reakcjach z eksportu reguła FB myli się x4,1; świeże reakcje dają model 0,385 MAE.",
+  "Panel jest twórczy: 51 twórców YouTube linkujących X. Korelacja 0,505 to prior między platformami.",
+  "Przykłady złych postów są prawdziwe (nazwa marki jest, ale post nie jest o marce); etykiety są AI do czasu kontroli.",
+  "Stare liczniki przestawiają listę viral; nie używajcie eksportu do rankingu top 1%.",
+  "Metody i koszty; każdą liczbę można odtworzyć skryptami i lokalnymi plikami.",
+ ],
+}[LANG]
+for sl, note in zip(prs.slides, NOTES):
+    sl.notes_slide.notes_text_frame.text = note
+
 out = HERE / f"brand24_meeting_{LANG}.pptx"
 prs.save(out); print("saved", out, "slides", len(prs.slides))

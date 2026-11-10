@@ -34,18 +34,20 @@ Everything below is measured in this repo; experiment IDs in brackets. No author
 
 ## Off-brand examples (brand, platform, score; no text quoted)
 
-| brand | platform | score |
-|---|---|---:|
-| Conagra Brands | TikTok | 0.996 |
-| Bank of America | TikTok | 0.995 |
-| Dodge | X | 0.995 |
-| Budget | YouTube | 0.995 |
-| Gallagher | X | 0.995 |
-| Vizio | TikTok | 0.995 |
-| HBO Max | YouTube | 0.995 |
-| IHOP | TikTok | 0.995 |
-| Burlington | X | 0.995 |
-| Acer | YouTube | 0.995 |
+Top 20 flagged as `not_about_brand`, sorted by the combined score:
+
+| brand | platform | score | brand | platform | score |
+|---|---|---:|---|---|---:|
+| Conagra Brands | TikTok | 0.996 | HP | X | 0.995 |
+| Bank of America | TikTok | 0.995 | Spectrum | TikTok | 0.994 |
+| Dodge | X | 0.995 | TJ Maxx | X | 0.994 |
+| Budget | YouTube | 0.995 | Burlington | X | 0.994 |
+| Gallagher | X | 0.995 | LinkedIn | X | 0.994 |
+| Vizio | TikTok | 0.995 | Prudential | X | 0.994 |
+| HBO Max | YouTube | 0.995 | First Watch | YouTube | 0.994 |
+| IHOP | TikTok | 0.995 | Staples | YouTube | 0.994 |
+| Burlington | X | 0.995 | Nationwide | X | 0.994 |
+| Acer | YouTube | 0.995 | Huntington Bank | X | 0.994 |
 
 These are posts that contain the brand string but are not about the brand (name collision, unrelated content, spam).
 
