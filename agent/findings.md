@@ -273,6 +273,11 @@ Rows citing E01-E37 are legacy (no JSON); they are kept for the record, not as m
   with `likes = 0` in the export, 10 have positive likes on the page, 6 are true zeros and 4 are unknown. Treat export
   zeros as missing, not as zero. **solid**
 
+- **Cross-platform author history exists and transfers partially** (E240): 51 YouTube creators with an X account and views
+  on both platforms (1,578 YouTube + 400 X posts). Author-median views correlate **0.505** across platforms (X post vs the
+  author's YouTube median 0.494), against 0.68-0.70 for the same platform (E68). A cross-platform prior is worth testing,
+  with a weaker expected gain than same-platform history. **likely**
+
 ## Open items (state 2026-11-07)
 
 - **Instagram**: no public views (0/160 anonymous); a manual sample, a login or a provider is needed. Everything else in

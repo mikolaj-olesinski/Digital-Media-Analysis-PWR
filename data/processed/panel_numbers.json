@@ -1,0 +1,11 @@
+{
+ "yt_authors": 82,
+ "x_authors": 51,
+ "authors_both": 51,
+ "posts_with_views_youtube": 1578,
+ "posts_with_views_x": 400,
+ "paired_authors": 51,
+ "spearman_author_median_views": 0.505,
+ "spearman_x_post_vs_yt_author_median": 0.494,
+ "x_spend_usd": 2.0
+}
