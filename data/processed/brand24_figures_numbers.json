@@ -1,0 +1,22 @@
+{
+ "x": {
+  "x_rows": 1508,
+  "x_median_ratio": 2.0
+ },
+ "panel": {
+  "authors": 51,
+  "rho": 0.505
+ },
+ "coverage": {
+  "TikTok": 426,
+  "YouTube": 2297,
+  "X": 2013,
+  "Facebook": 402,
+  "Instagram": 694
+ },
+ "yt_zero": {
+  "positive": 10,
+  "zero": 6,
+  "unknown": 4
+ }
+}

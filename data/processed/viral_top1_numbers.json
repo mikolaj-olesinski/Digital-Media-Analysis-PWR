@@ -1,0 +1,20 @@
+{
+ "tiktok": {
+  "n": 426,
+  "top1pct_k": 4,
+  "overlap": 4,
+  "jaccard": 1.0
+ },
+ "youtube": {
+  "n": 2249,
+  "top1pct_k": 22,
+  "overlap": 11,
+  "jaccard": 0.33
+ },
+ "twitter": {
+  "n": 1508,
+  "top1pct_k": 15,
+  "overlap": 9,
+  "jaccard": 0.43
+ }
+}
