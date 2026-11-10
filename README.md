@@ -7,8 +7,9 @@ Question: can the visibility (views) of a post be estimated from the number of f
 
 ## How to read this project
 
-1. **New to the project?** Read the [ten-sentence story](docs/en/story.md), then [status](docs/en/status.md) (where we
-   are) and the [one-pager](docs/en/one_pager.md) (one page for the client).
+1. **New to the project?** Open the [repository map](docs/en/repo_map.md) and the
+   [five-results notebook](notebooks/00_story.ipynb), then read the [ten-sentence story](docs/en/story.md),
+   [status](docs/en/status.md) (where we are) and the [one-pager](docs/en/one_pager.md) (one page for the client).
 2. **Need the method?** [model card](docs/en/model_card.md) -> [estimator spec](docs/en/estimator_spec.md) ->
    [evidence map](docs/en/evidence_map.md). Quick objections: [FAQ](docs/en/faq.md).
 3. **Writing or reviewing?** [reporting guide](docs/en/reporting_guide.md), [client Q&A](docs/en/client_qa.md),
