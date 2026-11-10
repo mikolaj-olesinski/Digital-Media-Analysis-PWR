@@ -10,6 +10,7 @@ Brand24 rule, and what the data can and cannot support.
 | `README.md` | project overview and the one-paragraph result |
 | `docs/en/status.md` | where the project stands today (counts, open questions) |
 | `docs/en/verdict.md` | the honest answer: what is predictable, what is not |
+| `src/README.md` | index of all 194 scripts, generated from their docstrings |
 | `notebooks/00_story.ipynb` | the five headline results in one runnable notebook |
 | `docs/en/experiments.md` | every experiment, with links to its card and numbers |
 | `agent/findings.md` | what we know, with confidence and experiment IDs |

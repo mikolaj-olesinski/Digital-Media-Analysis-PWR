@@ -9,6 +9,7 @@ Jedna strona dla nowej osoby. Projekt sprawdza, czy widoczność postów można 
 | `README.md` | przegląd projektu i wynik w jednym akapicie |
 | `docs/en/status.md` | stan projektu (liczby, otwarte pytania) |
 | `docs/en/verdict.md` | uczciwa odpowiedź: co da się przewidzieć, a co nie |
+| `src/README.md` | indeks wszystkich 194 skryptów, generowany z docstringów |
 | `notebooks/00_story.ipynb` | pięć głównych wyników w jednym notebooku |
 | `docs/en/experiments.md` | każdy eksperyment z kartą i plikiem liczb |
 | `agent/findings.md` | co wiemy, z pewnością i ID eksperymentów |
