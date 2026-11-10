@@ -2,6 +2,10 @@
 
 Everything below is measured in this repo; experiment IDs in brackets. No author names or URLs.
 
+## Deck
+
+`pitchdeck/brand24_meeting_{en,pl}.pptx` (7 slides) is built by `pitchdeck/brand24_build.py` from the figures below.
+
 ## Figures (EN and PL versions in `figures/`)
 
 | figure | message |
