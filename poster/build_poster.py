@@ -315,7 +315,8 @@ def page(L):
     foot_l = L.t(f"LIMITS: {fb['brands']} FACEBOOK AND {ig['brands']} INSTAGRAM BRANDS · POSTS STILL ONLINE · NEEDS LIKES READ WITH THE VIEWS",
                  f"OGRANICZENIA: {fb['brands']} MAREK Z FACEBOOKA I {ig['brands']} Z INSTAGRAMA · TYLKO POSTY WCIĄŻ DOSTĘPNE · "
                  "POLUBIENIA ODCZYTANE RAZEM Z WYŚWIETLENIAMI")
-    foot_r = L.t("AMC PROJECT TEAM · AI AGENTS WROTE CODE AND DRAFTED TEXT", "ZESPÓŁ PROJEKTU AMC · AGENCI AI NAPISALI KOD I SZKIC TEKSTU")
+    team = "MALWINA JUCHIEWICZ · JĘDRZEJ KOCIĘCKI · MIKOŁAJ OLESIŃSKI"
+    foot_r = L.t(f"TEAM: {team}", f"SKŁAD: {team}")
     svg = f"""
 <svg class="sheet" viewBox="0 0 {W} {H}" width="{W}mm" height="{H}mm" xmlns="http://www.w3.org/2000/svg">
   <defs><pattern id="grain" width="40" height="40" patternUnits="userSpaceOnUse">
