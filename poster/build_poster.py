@@ -10,6 +10,7 @@ import csv
 import json
 import math
 import random
+import shutil
 import struct
 import subprocess
 import zlib
@@ -17,15 +18,36 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 P = HERE.parent / "data/processed"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+
+def find_chrome():
+    candidates = [
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        shutil.which("google-chrome"),
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+        str(HERE.parent / ".tools/pw-browsers/chromium-1254/chrome-linux64/chrome"),
+    ]
+    for p in sorted(Path.home().glob(".cache/ms-playwright/chromium-*/chrome-linux64/chrome"), reverse=True):
+        candidates.append(str(p))
+    for c in candidates:
+        if c and Path(c).exists():
+            return c
+    raise FileNotFoundError("Chrome/Chromium binary not found")
+
+
+CHROME = find_chrome()
 
 # ---------------------------------------------------------------- numbers (all from data/processed)
 J = lambda f: json.loads((P / f).read_text())
 RB = J("results_b_numbers.json")["results B"]
 FC = J("final_compare_numbers.json")["final compare"]
+BF = J("b24_fair_compare_numbers.json")["platforms"]
 OV = J("data_overview_numbers.json")["data overview"]
 fb, ig = RB["facebook"], RB["instagram"]
-B24 = {p: FC[p]["Brand24 reach"]["factor"] for p in ("facebook", "instagram")}
+B24_NZ = {p: BF[p]["b24_nonzero_only"]["factor"] for p in ("facebook", "instagram")}
+B24_ALL = {p: FC[p]["Brand24 reach"]["factor"] for p in ("facebook", "instagram")}
+B24_ZERO = {p: BF[p]["reach_zero_share"] for p in ("facebook", "instagram")}
 TRAIN_N = OV["twitter"]["posts with views (used)"] + OV["youtube"]["posts with views (used)"]
 VPL_X = OV["twitter"]["median views per like"]
 RULE_K_X = 700          # Brand24 reach rule on X, reconstructed by us (E99, E111); not a model result
@@ -169,8 +191,8 @@ def head(L):
 def receipt(L, x, y, w=262, h=118):
     """What the study stands on, as a taped till receipt."""
     lines = [(L.t("training posts (X + YouTube)", "posty treningowe (X + YouTube)"), L.n(TRAIN_N)),
-             (L.t("FB videos, views read by hand", "filmy FB, wyświetlenia odczytane ręcznie"), L.n(fb["posts"])),
-             (L.t("IG reels, views read by hand", "rolki IG, wyświetlenia odczytane ręcznie"), L.n(ig["posts"])),
+             (L.t("FB videos, our same-moment read", "filmy FB, nasz odczyt ze stron"), L.n(fb["posts"])),
+             (L.t("IG reels, our same-moment read", "rolki IG, nasz odczyt ze stron"), L.n(ig["posts"])),
              (L.t("brands, FB + IG", "marki, FB + IG"), f"{fb['brands']} + {ig['brands']}"),
              (L.t("FB / IG views used in training", "wyświetlenia FB / IG w treningu"), "0")]
     rows = "".join(f"<p class='rl'><span>{a}</span><b>{b}</b></p>" for a, b in lines)
@@ -228,8 +250,9 @@ def method(L, y):
     s = [f'<rect x="{M}" y="{y}" width="{FW}" height="2.2" class="ink"/>',
          f'<text x="{M}" y="{y + 12}" class="mono lab">{L.t("HOW IT WORKS", "JAK TO DZIAŁA")}</text>']
     cw = FW / 3
+    posts_pl = plural_pl(TRAIN_N, "post", "posty", "postów")
     steps = [("01", L.t("Train", "Trening"), L.t("on X + YouTube", "na X + YouTube"),
-              L.t(f"{L.n(TRAIN_N)} posts that show their views", f"{L.n(TRAIN_N)} postów z widocznymi wyświetleniami")),
+              L.t(f"{L.n(TRAIN_N)} posts that show their views", f"{L.n(TRAIN_N)} {posts_pl} z widocznymi wyświetleniami")),
              ("02", L.t("Learn", "Nauka"), L.t("views from likes + comments", "wyświetleń z polubień + komentarzy"),
               L.t("ridge regression on log likes + log comments", "regresja grzbietowa na log polubień + log komentarzy")),
              ("03", L.t("Apply", "Użycie"), L.t("to Facebook + Instagram", "na Facebooku + Instagramie"),
@@ -253,13 +276,14 @@ def result(L, y, h):
     top = y + 30
     scale = (h - 30 - 8) / (7.4 + 6.5)
     base = top + 7.4 * scale
-    fbB, fbT = comb(preds("facebook"), M, FW, base - 1, scale, True)
-    igB, igT = comb(preds("instagram"), M, FW, base + 1, scale, False)
+    comb_w = FW - 22
+    fbB, fbT = comb(preds("facebook"), M, comb_w, base - 1, scale, True)
+    igB, igT = comb(preds("instagram"), M, comb_w, base + 1, scale, False)
     labels = []
     for k, lab in [(2, "100"), (4, "10k"), (6, "1M")]:
         for yy in (base - 1 - k * scale, base + 1 + k * scale):
             s.append(f'<line x1="{M}" x2="{W - M}" y1="{yy:.2f}" y2="{yy:.2f}" class="grid"/>')
-            labels.append(f'<text x="{W - M}" y="{yy - 1.4:.2f}" text-anchor="end" class="mono tick halo">{lab}</text>')
+            labels.append(f'<text x="{W - M}" y="{yy + 1.4:.2f}" text-anchor="end" class="mono tick halo">{lab}</text>')
     s.append(f'<g class="truth">{fbB}{igB}</g><g class="est">{fbT}{igT}</g>{"".join(labels)}')
     s.append(f'<line x1="{M}" x2="{W - M}" y1="{base}" y2="{base}" class="horizon"/>')
     fy, iy = base - 44, base + 6.5 * scale - 6
@@ -273,36 +297,41 @@ def result(L, y, h):
     s.append(f'<path d="M{M + 180} {fy - 46} C {M + 172} {fy - 36}, {M + 166} {fy - 30}, {M + 154} {fy - 26} '
              f'm 4 -7 l -4 7 l 8 1" class="hand-line"/>')
     s.append(f'<text x="{M - 3}" y="{iy}" class="big blue">×{L.d(ig["factor"])}</text>')
-    s.append(fo(M, iy + 4, 320, 14, f"<p class='cap bg'><b>{L.t('typical miss, Instagram', 'typowa pomyłka, Instagram')}</b> · "
-                f"{L.n(ig['posts'])} {reels} ↓</p>"))
+    s.append(fo(M, iy + 4, 380, 14, f"<p class='cap bg'><b>{L.t('typical miss, Instagram', 'typowa pomyłka, Instagram')}</b> · "
+                f"{L.n(ig['posts'])} {reels} · <b>{pct(ig['within x2'])}%</b> {L.t('within ×2', 'w granicach ×2')} ↓</p>"))
     return "".join(s)
 
 
 def versus(L, y, h):
     s = [f'<rect x="{M}" y="{y}" width="{FW}" height="2.2" class="ink"/>',
          f'<text x="{M}" y="{y + 12}" class="mono lab">'
-         f'{L.t("AGAINST THE INDUSTRY RULE · TYPICAL MISS, LOWER IS BETTER", "KONTRA REGUŁA BRANŻOWA · TYPOWA POMYŁKA, MNIEJ = LEPIEJ")}</text>']
-    lo, hi = M + 96, M + 470
-    sx = lambda v: lo + math.log10(v) / math.log10(30) * (hi - lo)
-    top, rh = y + 34, 54
-    for v in (1, 2, 5, 10, 30):
+         f'{L.t("AGAINST THE INDUSTRY RULE (NON-ZERO REACH) · TYPICAL MISS, LOWER IS BETTER", "KONTRA REGUŁA BRANŻOWA (NIEZEROWY ZASIĘG) · TYPOWA POMYŁKA, MNIEJ = LEPIEJ")}</text>']
+    lo, hi = M + 96, M + 420
+    sx = lambda v: lo + math.log10(v) / math.log10(15) * (hi - lo)
+    top, rh = y + 30, 50
+    for v in (1, 2, 5, 10):
         s.append(f'<line x1="{sx(v):.2f}" x2="{sx(v):.2f}" y1="{top - 6}" y2="{top + 2 * rh - 8}" class="grid"/>'
                  f'<text x="{sx(v):.2f}" y="{top + 2 * rh}" text-anchor="middle" class="mono tick">×{v}</text>')
     for i, (p, name) in enumerate((("facebook", "Facebook"), ("instagram", "Instagram"))):
-        yy, ours = top + i * rh, RB[p]["factor"]
+        yy, ours, b24v, zpct = top + i * rh, RB[p]["factor"], B24_NZ[p], pct(B24_ZERO[p])
+        zlab = L.t(f"({zpct}% zeros)", f"({zpct}% zer)")
         s.append(f'<text x="{M}" y="{yy + 20}" class="row">{name}</text>')
-        s.append(f'<path d="{strip(lo, sx(B24[p]), yy, yy + 15, 40 + i, 0.8)}" class="ink"/>'
-                 f'<text x="{sx(B24[p]) + 4:.2f}" y="{yy + 11}" class="mono val">Brand24 ×{L.d(B24[p], 1)}</text>')
+        s.append(f'<path d="{strip(lo, sx(b24v), yy, yy + 15, 40 + i, 0.8)}" class="ink"/>'
+                 f'<text x="{sx(b24v) + 4:.2f}" y="{yy + 11}" class="mono val">Brand24 ×{L.d(b24v, 1)} {zlab}</text>')
         s.append(f'<path d="{strip(lo, sx(ours), yy + 19, yy + 34, 50 + i, 0.8)}" class="bluef"/>'
                  f'<text x="{sx(ours) + 4:.2f}" y="{yy + 30}" class="mono val bl">{L.t("ours", "nasz")} ×{L.d(ours)}</text>')
+    s.append(fo(M, top + 2 * rh + 6, 515, 22, "<p class='cap'>" + L.t(
+        f"Brand24 scored on reach > 0 only (with zeros clipped to 1: ×{L.d(B24_ALL['facebook'], 1)} FB, ×{L.d(B24_ALL['instagram'], 1)} IG). Ours uses fresh likes + comments.",
+        f"Brand24 liczony dla zasięgu > 0 (z zerami jako 1: ×{L.d(B24_ALL['facebook'], 1)} FB, ×{L.d(B24_ALL['instagram'], 1)} IG). Nasz model używa świeżych lajków i komentarzy.")
+        + "</p>"))
     s.append(f'<line x1="{M + 530}" x2="{M + 530}" y1="{y + 22}" y2="{y + h - 6}" class="vr"/>')
-    s.append(f'<text x="{M + 546}" y="{y + 12}" class="mono lab">{L.t("WHY THE RULE FAILS", "DLACZEGO REGUŁA ZAWODZI")}</text>')
-    s.append(f'<text x="{M + 544}" y="{y + 104}" class="mid">{RULE_K_X}</text>'
-             f'<text x="{M + 654}" y="{y + 92}" class="hand vs">vs</text>'
-             f'<text x="{M + 684}" y="{y + 104}" class="mid blue">{round(VPL_X)}</text>')
-    s.append(fo(M + 546, y + 112, W - M - 546 - M, 40, "<p class='cap'>" + L.t(
-        "reach per reaction in Brand24’s rule on X (our reconstruction), against the median views per like X posts really get",
-        "zasięg na reakcję w regule Brand24 dla X (nasza rekonstrukcja) wobec mediany wyświetleń na polubienie, jaką posty na X mają naprawdę")
+    s.append(f'<text x="{M + 546}" y="{y + 12}" class="mono lab">{L.t("WHY THE RULE FAILS (X EXAMPLE)", "DLACZEGO REGUŁA ZAWODZI (PRZYKŁAD X)")}</text>')
+    s.append(f'<text x="{M + 544}" y="{y + 98}" class="mid">{RULE_K_X}</text>'
+             f'<text x="{M + 654}" y="{y + 86}" class="hand vs">vs</text>'
+             f'<text x="{M + 684}" y="{y + 98}" class="mid blue">{round(VPL_X)}</text>')
+    s.append(fo(M + 546, y + 106, W - M - 546 - M, 48, "<p class='cap'>" + L.t(
+        "reach per reaction in Brand24’s X rule (our reconstruction) vs actual median views per like on X; on FB/IG stale or zero counters add further error",
+        "zasięg na reakcję w regule Brand24 dla X (nasza rekonstrukcja) wobec mediany wyświetleń na lajk na X; na FB/IG dochodzą nieświeże lub puste liczniki")
         + "</p>"))
     return "".join(s)
 
@@ -342,7 +371,7 @@ def page(L):
 
 def render(html_path, wait_ms=4000):
     pdf, png = html_path.with_suffix(".pdf"), html_path.with_suffix(".png")
-    extra = [f"--virtual-time-budget={wait_ms}"]
+    extra = ["--no-sandbox", f"--virtual-time-budget={wait_ms}"]
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", *extra,
                     f"--print-to-pdf={pdf}", html_path.as_uri()], check=True, capture_output=True)
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=3179,4494", *extra,

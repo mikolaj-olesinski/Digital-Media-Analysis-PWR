@@ -168,18 +168,18 @@ Typowy błąd & TT & YT & X \\
 \quad mnożnik obserwujących & \x{8,30} & \x{7,16} & \x{7,57} \\
 \quad mnożnik lajków & \x{2,23} & \x{4,06} & \x{3,63} \\
 \multicolumn{4}{@{}l}{\textit{Liniowe i jądrowe}} \\
-\quad ridge (kara L2) & \x{1,89} & \x{3,51} & \x{3,07} \\
-\quad lasso (kara L1) & \x{1,89} & \x{3,50} & \x{3,07} \\
-\quad elastic net (L1 + L2) & \x{1,89} & \x{3,50} & \x{3,07} \\
-\quad kNN & \x{1,92} & \x{3,04} & \x{3,09} \\
-\quad SVR (RBF) & \x{1,87} & \x{2,90} & \x{3,02} \\
+\quad ridge (kara L2) & \x{1,90} & \x{3,51} & \x{3,09} \\
+\quad lasso (kara L1) & \x{1,90} & \x{3,51} & \x{3,09} \\
+\quad elastic net (L1 + L2) & \x{1,90} & \x{3,51} & \x{3,09} \\
+\quad kNN & \x{1,92} & \x{3,02} & \x{3,15} \\
+\quad SVR (RBF) & \x{1,87} & \x{2,94} & \x{3,06} \\
 \multicolumn{4}{@{}l}{\textit{Drzewa decyzyjne}} \\
-\quad las losowy & \x{1,88} & \x{2,90} & \x{2,97} \\
-\quad extra trees & \x{1,88} & \x{2,88} & \x{2,99} \\
-\quad gradient boosting & \x{1,89} & \x{2,84} & \x{2,98} \\
-\quad LightGBM & \x{1,88} & \x{2,86} & \x{2,99} \\
-\quad XGBoost & \x{1,87} & \x{2,82} & \x{2,93} \\
-\quad \textbf{CatBoost (końcowy)} & \x{1,87} & \x{2,83} & \x{2,95} \\
+\quad las losowy & \x{1,88} & \x{2,88} & \x{3,00} \\
+\quad extra trees & \x{1,88} & \x{2,87} & \x{3,01} \\
+\quad gradient boosting & \x{1,88} & \x{2,88} & \x{3,00} \\
+\quad LightGBM & \x{1,88} & \x{2,89} & \x{3,01} \\
+\quad XGBoost & \x{1,87} & \x{2,85} & \x{3,00} \\
+\quad \textbf{CatBoost (końcowy)} & \x{1,87} & \x{2,87} & \x{3,00} \\
 \bottomrule
 \end{tabular}
 \column{.48\textwidth}
@@ -188,20 +188,20 @@ Typowy błąd & TT & YT & X \\
 Typowy błąd & TT & YT & X \\
 \midrule
 \multicolumn{4}{@{}l}{\textit{Sieci neuronowe}} \\
-\quad MLP & \x{1,89} & \x{2,84} & \x{3,00} \\
-\quad GraphSAGE & \x{1,90} & \x{2,93} & \x{2,98} \\
+\quad MLP & \x{1,89} & \x{2,88} & \x{3,10} \\
+\quad GraphSAGE & \x{1,91} & \x{3,04} & \x{3,05} \\
 \quad dostrojony transformer & \x{1,95} & \x{2,84} & \x{3,09} \\
 \multicolumn{4}{@{}l}{\textit{Wstępnie wytrenowane dla tabel}} \\
-\quad TabPFN v2 & \x{1,85} & \x{2,77} & \x{2,92} \\
-\quad TabICL & \x{1,87} & \x{2,79} & \x{2,92} \\
+\quad TabPFN v2 & \x{1,86} & \x{2,77} & \x{2,97} \\
+\quad TabICL & \x{1,87} & \x{2,80} & \x{3,01} \\
 \multicolumn{4}{@{}l}{\textit{Zespoły modeli}} \\
-\quad średnia 3 najlepszych rodzin & \x{1,86} & \x{2,79} & \x{2,94} \\
+\quad średnia 3 najlepszych rodzin & \x{1,86} & \x{2,83} & \x{2,99} \\
 \quad stos wszystkich rodzin & \x{1,82} & \x{2,66} & \x{2,76} \\
 \bottomrule
 \end{tabular}
 \end{columns}
 \vfill
-{\scriptsize\color{mut} 8 pól, strojenie zagnieżdżone. Stos nie jest modelem końcowym: błąd o 3--7\% mniejszy (\x{1,03}--\x{1,07}), ale kilkanaście modeli, a TabPFN jest ok.\ 150$\times$ wolniejszy.}
+{\scriptsize\color{mut} 8 pól, ścisły podział (marka $\cup$ autor $\cup$ tekst, E237), strojenie zagnieżdżone. Stos i transformer: z podziału po markach. TabPFN jest ok.\ 150$\times$ wolniejszy.}
 \end{frame}
 
 \begin{frame}{W platformie model bije mnożnik, dzięki dodatkowym polom}
@@ -381,7 +381,7 @@ Stack Exchange (pytania o marki) & 538 & przenoszenie zawodzi: ridge \x{3,14}, s
 \begin{itemize}
 \item Wikipedia (zainteresowanie marką), Wikidata (dane o firmie), szum wokół marki w strumieniu, kalendarz, wielkość marki
 \item ponowne odczyty wyświetleń i reakcji (X, YouTube, TikTok), brakujące lajki YouTube
-\item konta tych samych autorów na innych platformach: za mało dopasowań (5--17 postów, potrzeba 40)
+\item konta tych samych autorów (panel 51 autorów YT+X, E240/E242): korelacja median 0,505; pomaga przed reakcjami (\x{7,68} $\to$ \x{5,75}), ale po pojawieniu się lajków daje \textbf{0 zysku} ($-$0,001 MAE)
 \item TikTok Research API: wymaga wniosku akademickiego, nie użyte
 \end{itemize}
 \end{block}
@@ -524,19 +524,19 @@ Guardian Life & 6 & 6 \\
 {\scriptsize\color{mut} Wstępne wyniki na TikToku, YouTube i X; na FB i IG nie mamy ich czym sprawdzić.}
 \end{frame}
 
-\begin{frame}{Wykrywanie społeczności (Louvain): wzmianki spoza marki, wstępnie}
+\begin{frame}{Wykrywanie społeczności (Louvain): wzmianki spoza marki (E224/E234)}
 \begin{columns}[T]
 \column{.5\textwidth}
-\normalsize
-\textbf{Problem.} Brand24 przypisuje post do marki po słowie kluczowym. Czasem post jest o czymś zupełnie innym.\\[6pt]
-\textbf{Jak robimy.} Grupujemy podobne teksty grafem z podziałem Louvain i patrzymy, czy post pasuje do reszty swojej marki. Bez wyświetleń.\\[6pt]
-\textbf{Wstępnie.} Wykrywa najwyraźniejsze przypadki, ale daje też wiele fałszywych alarmów.
+\small
+\textbf{Problem.} Brand24 przypisuje post do marki po słowie kluczowym. W 6,7\% wzmianek nazwy marki nie ma w tekście wcale, a wg etykiet AI aż \alert{64\%} nie dotyczy marki jako tematu (czeka kontrola ręczna).\\[5pt]
+\textbf{Jak robimy.} Grafy 10-NN (TF-IDF + e5) z podziałem Louvain + dopasowanie nazwy i klasyfikator marki — bez wyświetleń.\\[5pt]
+\textbf{Wynik.} AUC 0,68 (siatka grafu 0,73), ale w \alert{top 10\% precyzja 84\%} — dobre do flagowania skrajnych kolizji i czyszczenia sum zasięgu.
 \column{.46\textwidth}
-\begin{block}{Udało się znaleźć, np.}\small
-\begin{itemize}\setlength\itemsep{4pt}
-\item \textbf{Cricket Wireless:} wszystkie 20 wzmianek jest w jednej grupie z postami o krykiecie (sporcie)
-\item \textbf{AT\&T:} wzmianki o stadionie AT\&T, a nie o operatorze
-\item \textbf{AAA:} wpis o grze, gdzie ,,AAA'' to klasa gier
+\begin{block}{Przykłady kolizji (zanonimizowane)}\small
+\begin{itemize}\setlength\itemsep{3pt}
+\item \textbf{Cricket Wireless:} posty o krykiecie; usunięcie top 5\% zabiera \alert{50,7\%} jej wyświetleń
+\item \textbf{Gap / Staples / AAA:} zwykłe słowa angielskie (skok, zszywki, klasa gier)
+\item \textbf{AT\&T / Mollie:} stadion zamiast operatora; imię agenta zamiast płatności
 \end{itemize}
 \end{block}
 \end{columns}

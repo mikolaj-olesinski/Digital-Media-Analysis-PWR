@@ -9,7 +9,7 @@ Wewnętrzne, uczciwe podsumowanie odpowiedzi, o które zespół zapyta. Nie teks
 - **Konkretny post, dokładna liczba:** nie. Na X pasmo 90% obejmuje dwa rzędy wielkości.
 - **Świeży post bez reakcji:** tylko zakres; MAE 0,60-0,76 i pasmo ×260-900 (E130).
 - **Który post będzie viralem:** nie. Surowe lajki i reguła Brand24 rankują lepiej na top 1% (E104/E106).
-- **Instagram:** brak jakiegokolwiek pomiaru (0/160 anonimowo).
+- **Instagram (rolki):** zmierzony na 642 rolkach (11 marek, odczyt z sesji): ridge X+YT ma MAE 0,435 (`×2,72`; `×2,41` ze świeżym źródłem, E202/E210/E238). Zwykłe posty (nie-rolki) na IG pozostają niezmierzalne.
 - **Facebook powyżej 1M followersów:** tylko punkt, bez skalibrowanego pasma (E147/E151).
 - **Sufit jest blisko:** szum 0,22 / 0,39 / 0,33 (E56); tekst, graf, kolumny i multi-task dodają ≤0,01.
 
@@ -21,7 +21,7 @@ Wewnętrzne, uczciwe podsumowanie odpowiedzi, o które zespół zapyta. Nie teks
 - **Na TikToku i YouTube: nie, i nie ma czego wygrywać.** Ich kolumna równa się liczbie wyświetleń (100% / 99% wierszy),
   czyli jest pomiarem z zerowym błędem; nasz model ma 0,273 / 0,456.
 - **W rankingu/alertach: oni są lepsi** (lajki i ich reguła biją model na top 1%).
-- **Na Instagramie: oni mają liczbę, my nie mamy żadnej.**
+- **Na Instagramie (642 rolki): tak.** Na niezerowym zasięgu Brand24 (`n = 401`, 38% rolek ma `0` w eksporcie) Brand24 ma MAE `0,911 (×8,16)`, mediana `×7,2` za nisko, wobec naszego `0,397 (×2,50)` na tym samym podzbiorze (`0,435 = ×2,72` łącznie, `×2,41` ze świeżym źródłem; E241). Zwykłe posty pozostają niezmierzalne.
 - **Wobec ich modeli wewnętrznych: nie wiadomo.** Widzimy eksportowaną regułę, nie to, co Brand24 liczy w środku.
 
 ## A jeśli nie znamy historii autora?
@@ -35,5 +35,4 @@ Wewnętrzne, uczciwe podsumowanie odpowiedzi, o które zespół zapyta. Nie teks
 
 ## Jedno zdanie
 
-Widoczność da się przewidzieć jako poziom i zakres dla typowego posta, lepiej niż reguła Brand24 na X i Facebooku; nie da
-się jej przewidzieć jako dokładnej liczby, dla świeżego posta, dla wiralności i wcale na Instagramie.
+Widoczność da się przewidzieć jako poziom i zakres dla typowego posta, ok. 3× lepiej niż niezerowa reguła Brand24 na X, filmach Facebooka i rolkach Instagrama (przy świeżych reakcjach); nie da się jej przewidzieć jako dokładnej liczby, dla zwykłych postów bez wideo na FB/IG ani do alertów top 1%.

@@ -1,21 +1,23 @@
-# Project status, 2026-11-08
+# Project status, 2026-12-16
 
-Internal summary for the team. Not preprint text. Full evidence: `docs/en/evidence_map.md`, `agent/findings.md`.
+Internal summary for the team. Not preprint text. Full evidence: `docs/en/evidence_map.md`, `docs/en/experiments.md`, `agent/findings.md`.
 
 ## What the project does
 
-Estimates the **visibility (views) of a social post** from followers and reactions, better than a constant, and with an
-interval. TikTok, YouTube and X have public views and serve as ground truth; Facebook was measured on 130 hand-checked
-and 402 fetched posts; Instagram has no public views.
+Estimates the **visibility (views) of a social post** from followers and reactions, better than a rule, and with an
+interval. TikTok, YouTube and X have public views in the export; Facebook videos (**402 posts**, 20 brands) and
+Instagram reels (**642 posts**, 11 brands) were read at the same moment for evaluation only; ordinary non-video FB/IG
+posts have no public view counter.
 
 ## Where the model stands
 
-| platform | MAE log10 | typical error | 90% band | rule (Brand24) |
-|---|---|---|---|---|
-| TikTok | 0.273 | x1.9 | 1.14 (x14) | exact (is views) |
-| YouTube | 0.456 | x2.9 | 1.71 (x51) | exact (is views) |
-| X (v3) | 0.454 | x2.9 | 1.99 (x98) | x9.3 too high |
-| Facebook (402) | 0.385 | x2.4 | 1.99 (x98) | x4.1 too high |
+| platform | scenario | MAE log10 | typical error | 90% band | Brand24 (`reach > 0`, plus % zeros) |
+|---|---|---:|---:|---|---|
+| TikTok (2,491) | same platform (strict) | 0.273 | ×1.87 | 1.21 (×16) | exact (is views) |
+| YouTube (2,441) | same platform (strict) | 0.462 | ×2.90 | 1.78 (×60) | exact (is views) |
+| X (1,803) | same platform (strict) | 0.482 | ×3.03 | 1.98 (×96) | ×12.1 (×9.3 high; 9% zeros) |
+| Facebook (402) | out of platform | 0.385 | ×2.43 | 1.99 (×98, <1M) | ×8.6 (×4.1 high; 11% zeros) |
+| Instagram (642) | out of platform | 0.435 | ×2.72 *(×2.41 fresh src)* | uncalibrated (11 brands) | ×8.2 (×7.2 low; 38% zeros) |
 
 - **50% bands:** 0.45 / 0.74 / 0.83 (E137/E141).
 - **Posting time (no reactions):** MAE 0.60-0.76, band 2.4-3.0 (x260-900); reactions are worth waiting for.
@@ -101,7 +103,7 @@ Full list: `agent/decisions.md`.
 1. The sample is not random and is time-skewed (85% April-August 2026); results describe Brand24's sample, not all social
    media.
 2. The 402 FB posts are stratified by reactions and 68 URLs were gone; the 130 hand posts are slightly easier (E153).
-3. Instagram is unmeasured; any IG visibility claim would be unsupported.
+3. Ordinary (non-video) FB and IG posts remain unmeasured; IG reels cover 11 brands (642 reels) and FB videos 20 brands (402 videos).
 4. The FB >1M band is uncalibrated (E147/E151); do not claim 90% coverage there.
 5. The model is not an alert engine: likes/Brand24 rank better at the top 1% (E104/E106).
 6. Brand totals on few posts are unstable (E112) and their intervals under-cover on FB (E158).

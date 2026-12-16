@@ -1,22 +1,23 @@
-# Stan projektu, 2026-11-08
+# Stan projektu, 2026-12-16
 
-Wewnętrzne podsumowanie dla zespołu. Nie tekst preprintu. Pełne dowody: `docs/pl/evidence_map.md`,
+Wewnętrzne podsumowanie dla zespołu. Nie tekst preprintu. Pełne dowody: `docs/pl/evidence_map.md`, `docs/pl/experiments.md`,
 `agent/findings.md`.
 
 ## Co robi projekt
 
-Szacuje **widoczność (wyświetlenia) posta** z followersów i reakcji, lepiej niż stała, i z przedziałem. TikTok, YouTube
-i X mają publiczne wyświetlenia i służą jako prawda; Facebook został zmierzony na 130 ręcznych i 402 pobranych postach;
-Instagram nie ma publicznych wyświetleń.
+Szacuje **widoczność (wyświetlenia) posta** z obserwujących i reakcji, lepiej niż reguła, i z przedziałem. TikTok, YouTube
+i X mają publiczne wyświetlenia w eksporcie; filmy Facebooka (**402 posty**, 20 marek) i rolki Instagrama (**642 posty**,
+11 marek) zostały odczytane z tej samej chwili wyłącznie do oceny; zwykłe posty (nie-wideo) na FB i IG nie mają licznika.
 
 ## Gdzie jest model
 
-| platforma | MAE log10 | typowy błąd | pasmo 90% | reguła (Brand24) |
-|---|---|---|---|---|
-| TikTok | 0,273 | ×1,9 | 1,14 (×14) | dokładna (to wyświetlenia) |
-| YouTube | 0,456 | ×2,9 | 1,71 (×51) | dokładna (to wyświetlenia) |
-| X (v3) | 0,454 | ×2,9 | 1,99 (×98) | ×9,3 za wysoko |
-| Facebook (402) | 0,385 | ×2,4 | 1,99 (×98) | ×4,1 za wysoko |
+| platforma | scenariusz | MAE log10 | typowy błąd | pasmo 90% | Brand24 (`reach > 0`, + % zer) |
+|---|---|---:|---:|---|---|
+| TikTok (2 491) | ta sama platforma (ścisłe) | 0,273 | ×1,87 | 1,21 (×16) | dokładna (to wyświetlenia) |
+| YouTube (2 441) | ta sama platforma (ścisłe) | 0,462 | ×2,90 | 1,78 (×60) | dokładna (to wyświetlenia) |
+| X (1 803) | ta sama platforma (ścisłe) | 0,482 | ×3,03 | 1,98 (×96) | ×12,1 (×9,3 za wysoko; 9% zer) |
+| Facebook (402) | poza platformą | 0,385 | ×2,43 | 1,99 (×98, <1M) | ×8,6 (×4,1 za wysoko; 11% zer) |
+| Instagram (642) | poza platformą | 0,435 | ×2,72 *(×2,41 świeże źródło)* | nieskalibrowane (11 marek) | ×8,2 (×7,2 za nisko; 38% zer) |
 
 - **Pasmo 50%:** 0,45 / 0,74 / 0,83 (E137/E141).
 - **Przy publikacji (bez reakcji):** MAE 0,60-0,76, pasmo 2,4-3,0 (×260-900); na reakcje warto poczekać.
@@ -104,7 +105,7 @@ Pełna lista: `agent/decisions.md`.
 1. Próbka nie jest losowa i jest przechylona w czasie (85% kwiecień-sierpień 2026); wyniki opisują próbkę Brand24, a nie
    całe social media.
 2. 402 posty FB są warstwowe po reakcjach, a 68 URLi zniknęło; 130 ręcznych postów jest trochę łatwiejsze (E153).
-3. Instagram jest niezmierzony; każde twierdzenie o widoczności IG byłoby niepoparte.
+3. Zwykłe posty (nie wideo/rolki) na FB i IG pozostają niezmierzalne; rolki IG obejmują 11 marek (642 rolki), a filmy FB 20 marek (402 filmy).
 4. Pasmo FB >1M jest nieskalibrowane (E147/E151); nie twierdzić o pokryciu 90% w tym tierze.
 5. Model nie jest silnikiem alertów: lajki/Brand24 rankują lepiej na top 1% (E104/E106).
 6. Sumy marek z kilku postów są niestabilne (E112), a ich przedziały na FB pod-coverują (E158).

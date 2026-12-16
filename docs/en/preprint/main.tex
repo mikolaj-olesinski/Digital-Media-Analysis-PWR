@@ -26,8 +26,8 @@
 \newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{TODO:} #1}}
 
 \title{Estimating hidden post views from reactions:\\transferring a model across platforms}
-\author{AMC project team, Wroc{\l}aw University of Science and Technology}
-\date{draft, \today}
+\author{Malwina Juchiewicz, J\k{e}drzej Koci\k{e}cki, Miko{\l}aj Olesi\'nski\\Wroc{\l}aw University of Science and Technology}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -320,9 +320,10 @@ model wins anyway.
 \begin{table}[!htb]
 \centering\small
 \caption{Same platform: model families, MAE on the $\log_{10}$ scale and typical error (\x{}).
-\capdet{Followers, reactions and missingness flags, brand-grouped validation, nested tuning (40 settings per fold).
-TabPFN, TabICL, GraphSAGE, the transformer and the ensembles from separate runs on the same data. 95\% CI for CatBoost: $\pm$0.012 / $\pm$0.021 /
-$\pm$0.021, so differences below about 0.01 are within noise. *: split with no shared brands, authors or texts.}}
+\capdet{Followers, reactions and missingness flags, strict split with no shared brands, authors or copied texts (E237),
+nested tuning (40 settings per fold). TabPFN, TabICL and GraphSAGE from separate runs on the same strict split;
+transformer and full stack from brand-grouped CV. 95\% CI for CatBoost: $\pm$0.012 / $\pm$0.021 / $\pm$0.021, so
+differences below about 0.01 are within noise.}}
 \label{tab:models}
 \begin{tabular}{lccc}
 \toprule
@@ -331,28 +332,28 @@ Model & TikTok & YouTube & X \\
 \multicolumn{4}{l}{\textit{Simple baselines}} \\
 \quad platform median views & 0.663 (\x{4.60}) & 0.944 (\x{8.79}) & 0.667 (\x{4.65}) \\
 \quad fixed followers multiplier & 0.919 (\x{8.30}) & 0.855 (\x{7.16}) & 0.879 (\x{7.57}) \\
-\quad fixed likes multiplier\textsuperscript{*} & 0.348 (\x{2.23}) & 0.609 (\x{4.06}) & 0.560 (\x{3.63}) \\
+\quad fixed likes multiplier & 0.348 (\x{2.23}) & 0.609 (\x{4.06}) & 0.560 (\x{3.63}) \\
 \multicolumn{4}{l}{\textit{Linear and kernel models}} \\
-\quad linear regression (ridge) & 0.277 (\x{1.89}) & 0.545 (\x{3.51}) & 0.487 (\x{3.07}) \\
-\quad k nearest neighbours (kNN) & 0.283 (\x{1.92}) & 0.483 (\x{3.04}) & 0.490 (\x{3.09}) \\
-\quad support vector regression (SVR, RBF kernel) & 0.271 (\x{1.87}) & 0.463 (\x{2.90}) & 0.480 (\x{3.02}) \\
+\quad linear regression (ridge) & 0.279 (\x{1.90}) & 0.545 (\x{3.51}) & 0.490 (\x{3.09}) \\
+\quad k nearest neighbours (kNN) & 0.284 (\x{1.92}) & 0.480 (\x{3.02}) & 0.498 (\x{3.15}) \\
+\quad support vector regression (SVR, RBF kernel) & 0.273 (\x{1.87}) & 0.468 (\x{2.94}) & 0.486 (\x{3.06}) \\
 \multicolumn{4}{l}{\textit{Decision trees}} \\
-\quad random forest & 0.275 (\x{1.88}) & 0.463 (\x{2.90}) & 0.473 (\x{2.97}) \\
-\quad extra trees & 0.275 (\x{1.88}) & 0.459 (\x{2.88}) & 0.475 (\x{2.99}) \\
-\quad gradient boosting (scikit-learn) & 0.276 (\x{1.89}) & 0.453 (\x{2.84}) & 0.474 (\x{2.98}) \\
-\quad LightGBM~\cite{lightgbm} & 0.275 (\x{1.88}) & 0.457 (\x{2.86}) & 0.475 (\x{2.99}) \\
-\quad XGBoost~\cite{xgboost} & 0.273 (\x{1.87}) & 0.450 (\x{2.82}) & 0.467 (\x{2.93}) \\
-\quad CatBoost (final model) & 0.272 (\x{1.87}) & 0.452 (\x{2.83}) & 0.470 (\x{2.95}) \\
+\quad random forest & 0.274 (\x{1.88}) & 0.460 (\x{2.88}) & 0.476 (\x{3.00}) \\
+\quad extra trees & 0.274 (\x{1.88}) & 0.459 (\x{2.87}) & 0.479 (\x{3.01}) \\
+\quad gradient boosting (scikit-learn) & 0.275 (\x{1.88}) & 0.459 (\x{2.88}) & 0.478 (\x{3.00}) \\
+\quad LightGBM~\cite{lightgbm} & 0.274 (\x{1.88}) & 0.462 (\x{2.89}) & 0.479 (\x{3.01}) \\
+\quad XGBoost~\cite{xgboost} & 0.271 (\x{1.87}) & 0.455 (\x{2.85}) & 0.477 (\x{3.00}) \\
+\quad CatBoost (final model) & 0.271 (\x{1.87}) & 0.457 (\x{2.87}) & 0.477 (\x{3.00}) \\
 \multicolumn{4}{l}{\textit{Neural networks}} \\
-\quad multilayer perceptron (MLP) & 0.276 (\x{1.89}) & 0.454 (\x{2.84}) & 0.477 (\x{3.00}) \\
-\quad GraphSAGE~\cite{graphsage} (similar-text graph) & 0.279 (\x{1.90}) & 0.467 (\x{2.93}) & 0.474 (\x{2.98}) \\
+\quad multilayer perceptron (MLP) & 0.277 (\x{1.89}) & 0.459 (\x{2.88}) & 0.491 (\x{3.10}) \\
+\quad GraphSAGE~\cite{graphsage} (similar-text graph) & 0.281 (\x{1.91}) & 0.483 (\x{3.04}) & 0.484 (\x{3.05}) \\
 \quad fine-tuned transformer (row as text) & 0.289 (\x{1.95}) & 0.454 (\x{2.84}) & 0.490 (\x{3.09}) \\
 \multicolumn{4}{l}{\textit{Pretrained tabular models}} \\
-\quad TabPFN v2 & 0.268 (\x{1.85}) & 0.443 (\x{2.77}) & 0.465 (\x{2.92}) \\
-\quad TabICL~\cite{tabicl} & 0.272 (\x{1.87}) & 0.445 (\x{2.79}) & 0.466 (\x{2.92}) \\
+\quad TabPFN v2 & 0.269 (\x{1.86}) & 0.443 (\x{2.77}) & 0.473 (\x{2.97}) \\
+\quad TabICL~\cite{tabicl} & 0.273 (\x{1.87}) & 0.447 (\x{2.80}) & 0.478 (\x{3.01}) \\
 \midrule
 \multicolumn{4}{l}{\textit{Ensembles (for comparison)}} \\
-\quad mean of top 3 families & 0.270 (\x{1.86}) & 0.446 (\x{2.79}) & 0.469 (\x{2.94}) \\
+\quad mean of top 3 families & 0.270 (\x{1.86}) & 0.451 (\x{2.83}) & 0.476 (\x{2.99}) \\
 \quad stack of all families & 0.260 (\x{1.82}) & 0.425 (\x{2.66}) & 0.441 (\x{2.76}) \\
 \bottomrule
 \end{tabular}
@@ -371,9 +372,8 @@ some make it worse by up to \x{1.06}. On Facebook text worsens the transfer (MAE
 correlation between the first and later posts is 0.68--0.70. Adding the mean surplus of the author's earlier posts to
 the estimate, shrunk towards zero when there are few posts, lowers the error on those posts by \x{1.3}--\x{1.4}. This
 is, however, a different task, because it needs known views of the author on the same platform, and such history exists
-for only 3--16\% of posts (improving the overall MAE by $\le$0.003). The same author on another platform appears for 0.67\% of
-posts.
-% E68, E70, E119, E120, E221.
+for only 3--16\% of posts (improving the overall MAE by $\le$0.003). In a dedicated 51-creator panel with views on both YouTube (1\,578 videos) and X (400 posts), author medians correlate moderately (Spearman 0.505): the YouTube median cuts posting-time X error (\x{7.68} $\to$ \x{5.75}, $-$0.125 MAE), but adds zero gain once likes and comments exist ($-$0.001 MAE).
+% E68, E70, E119, E120, E221, E240, E242.
 
 
 \FloatBarrier
@@ -401,11 +401,12 @@ with precision 0.82 / 0.86 / 0.71; the same alert from reactions alone, without 
 \paragraph{Media value.} A brand's EMV computed from estimated views is within $\pm$50\% of the true one for 61\% /
 57\% / 47\% of brands. The rate only scales the result, so the shares do not depend on it.
 
-\paragraph{Outlying posts.} On TikTok, posts with many more views than their reactions suggest are more often promotion
+\paragraph{Outlying posts and small-account spikes.} On TikTok, posts with many more views than their reactions suggest are more often promotion
 (51\% against 34\%), and those with many fewer are more often spam (26\% against 13\%; mention type from language-model
-labels).
-% E185, E186, E188, E184.
-\todo{fill to a full page: e.g. alert precision versus number of alerts, a ranking example for one industry, mentions not about the brand (E224).}
+labels). Using likes per follower alone also detects $\ge$\x{30} breakouts of small accounts without access to views (AUC 0.98 / 0.86 / 0.89 on TT / YT / X).
+
+\paragraph{Off-brand flagging and monthly totals.} A views-free detector (TF-IDF and e5 10-NN graphs with Louvain clustering + lexical check and brand classifier) reaches 84\% precision in the top 10\% most suspicious posts (weighted AUC 0.74 for the e5 graph and 0.77 stacked with text, 0.68 unweighted combined; AI labels awaiting human verification), cleaning brand totals from keyword collisions (e.g.\ Cricket Wireless loses 50.7\% of views when dropping the top 5\%). On monthly brand totals ($\ge$5 posts), calibrated errors are \x{1.68} / \x{2.07} / \x{2.35} with 78--82\% coverage of 80\% intervals (versus \x{10.39} for Brand24's reach column on X).
+% E185, E186, E188, E184, E224, E235, E243.
 
 \section{Limitations and recommendations}\label{sec:lim}
 
@@ -430,17 +431,16 @@ person) the brand is not the main topic in about 64\% of mentions. This does not
 estimates, but brand totals also include posts about something else, and the brand-grouped validation split is less
 clean.
 
-\paragraph{Other.} On the same platform the most popular 1\% of posts on YouTube and X is underestimated
+\paragraph{Language and other limits.} The English-heavy training set underestimates non-English transfer posts on FB (EN \x{2.22} vs non-EN \x{3.47}, Polish \x{4.41}) and IG (EN \x{2.60} vs non-EN \x{2.96}, Polish \x{2.84}), requiring separate regional calibration. On the same platform the most popular 1\% of posts on YouTube and X is underestimated
 \x{9}--\x{14}, so brand totals are off by more than \x{2} for 29--47\% of brands. Almost every post has a different
 author (2\,411 authors for 2\,491 posts on TikTok, 2\,041 for 2\,441 on YouTube, 1\,658 for 1\,803 on X, 541 for 627 reels on Instagram), so author
 history cannot be used for most posts. The results describe associations, not causes. Code, numbers and cards of all
 experiments are in the project repository.
 
-\paragraph{Recommendations.} We recommend to the monitoring provider: read reactions together with views, record
-missing values as missing rather than zero, take a second read of views, and keep author histories.
-Fig.~\ref{fig:final} shows what this gives today: the reach column in the export, read by clients as the number of
-people reached, is further from the views than our estimate.
-% E178, E180, E202.
+\paragraph{Recommendations.} We recommend to the monitoring provider: read reactions together with views (on FB fresh reactions alone cut error from \x{6.8} to \x{2.43}), record
+missing values as \texttt{null} rather than silent zero (10 of 20 checked YouTube zero-like posts have positive likes on the page), take a second read of views, and keep same-platform author histories.
+Fig.~\ref{fig:final} illustrates the gap on X; for fairness, even after excluding zero-reach rows in Brand24's export (11\% FB, 38\% IG), its typical error is \x{8.6} on FB and \x{8.2} on IG (and \x{12.1} on X).
+% E178, E180, E202, E233, E241, E243.
 
 \begin{figure}[!htb]
 \centering
@@ -454,11 +454,10 @@ training); truth from the export.}}
 % final_compare_numbers.json: X 3.03 vs 11.47; FB 2.43 vs 13.14; IG 2.72 vs 26.44.
 
 
-\paragraph{Use of AI and reproducibility.} \todo{to be written by the team in their own words.} Facts to include:
-AI agents (Claude Code, DeepSeek) wrote the analysis and data-reading code, ran the experiments, made the figures and a
-draft of the text; language models labelled mention type and sentiment; the agents' session logs are in \texttt{logs/}.
-Every result has an experiment card, a row in the register (\texttt{docs/en/experiments.md}), a script in \texttt{src/}
-and numbers in \texttt{data/processed/}.
+\paragraph{Use of AI and reproducibility.} AI tools (Claude Code, DeepSeek, Antigravity) were used to write analysis
+and data-reading code, run experiments, generate figures and draft text; language models labelled mention type and
+sentiment (agent session logs are kept in \texttt{logs/}). Every result has an experiment card, a row in the register
+(\texttt{docs/en/experiments.md}), a script in \texttt{src/} and numbers in \texttt{data/processed/}.
 
 \begin{thebibliography}{99}
 \bibitem{tatar2014} A.~Tatar, M.~D. de~Amorim, S.~Fdida, P.~Antoniadis. A survey on predicting the popularity of web

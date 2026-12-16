@@ -3,7 +3,7 @@
 Project for the AMC course (Wrocław University of Science and Technology), client: Brand24.
 Question: can the visibility (views) of a post be estimated from the number of followers and reactions better than by the constant × followers rule, and with what uncertainty?
 
-**At a glance:** MAE 0.27 / 0.46 / 0.45 (TikTok / YouTube / X) on log10 views against about 1.0 for the constant rule; on 402 measured Facebook posts 0.385 against 0.93. CQR intervals are calibrated in-platform; Instagram is unmeasured and the Facebook band above 1M followers is not calibrated. Start with the [ten-sentence story](docs/en/story.md).
+**At a glance:** Same-platform CatBoost reaches MAE 0.273 / 0.462 / 0.482 (×1.87 / ×2.90 / ×3.03 on TikTok / YouTube / X, strict brand+author+text folds) vs ×12.1 for Brand24's non-zero X rule. Out of platform (trained only on X + YouTube), a simple ridge on likes and comments reaches **×2.43** on 402 Facebook videos (Brand24 non-zero: ×8.56, plus 11% zeros) and **×2.72** on 642 Instagram reels (Brand24 non-zero: ×8.16, plus 38% zeros; **×2.41** when trained on same-moment re-read X + YouTube). CQR intervals are calibrated in-platform; ordinary FB/IG posts remain unmeasured and the Facebook >1M follower band is not calibrated. Start with the [ten-sentence story](docs/en/story.md) or the [interactive Brand24 report](docs/brand24_interactive_report.html).
 
 ## How to read this project
 
