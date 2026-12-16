@@ -1,0 +1,576 @@
+% Pełny raport techniczny dla Brand24 (PL) — opracowany na bazie wyników i eksperymentów E01–E243.
+% Zero danych osobowych, uchwytów i URL-i; wszystkie liczby pochodzą z data/processed/.
+\documentclass[10pt,a4paper]{article}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[polish]{babel}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,booktabs,amsmath,amssymb,enumitem,microtype,multirow,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage[most]{tcolorbox}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[section]{placeins}
+
+\definecolor{ink}{HTML}{141414}
+\definecolor{ink2}{HTML}{4A4740}
+\definecolor{cobalt}{HTML}{2337FF}
+\definecolor{paper}{HTML}{F7F5EF}
+\definecolor{limebg}{HTML}{F2FAD1}
+\definecolor{rulecol}{HTML}{D6D0C3}
+
+\newcommand{\capdet}[1]{\par\footnotesize\color{ink2}#1}
+\newcommand{\x}[1]{$\times$#1}
+\newcommand{\xb}[1]{\textbf{$\boldsymbol{\times}$#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{nosep,leftmargin=1.4em}
+\widowpenalty=10000 \clubpenalty=10000
+
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{ink}}{\colorbox{ink}{\textcolor{white}{\small\thesection}}}{0.6em}{}[\vspace{-4pt}\textcolor{rulecol}{\rule{\textwidth}{0.7pt}}]
+\titleformat{\subsection}{\normalsize\bfseries\color{cobalt}}{\thesubsection}{0.5em}{}
+
+\title{\vspace{-1.2cm}\textbf{\LARGE Szacowanie ukrytej widoczności postów społecznościowych}\\[6pt]
+\large Pełny raport badawczy z analizy danych Brand24 (12\,500 wzmianek, 5 platform, E01--E243)}
+\author{Malwina Juchiewicz \quad Jędrzej Kocięcki \quad Mikołaj Olesiński\\[2pt]
+\small Politechnika Wrocławska · Analiza Mediów Cyfrowych (AMC)}
+\date{grudzień 2026}
+
+\begin{document}
+\maketitle
+\vspace{-8pt}
+
+\begin{tcolorbox}[colback=paper,colframe=ink,boxrule=0.8pt,left=8pt,right=8pt,top=6pt,bottom=6pt]
+\textbf{O czym jest ten dokument.}
+Niniejszy raport zbiera w jednym miejscu całość prac wykonanych na próbie 12\,500 wzmianek udostępnionej przez Brand24:
+od audytu jakości eksportu i samodzielnego zebrania wyświetleń dla Facebooka (402 filmy) oraz Instagrama (642 rolki),
+przez budowę modeli estymacji i skalibrowanych przedziałów niepewności (CQR), aż po analizy dodatkowe — wykrywanie
+wzmianek spoza marki grafem tekstu (Louvain + e5), niestabilność listy top 1\% wirali, wykrywanie skoków małych kont bez
+wyświetleń, panel 51 autorów YouTube$\leftrightarrow$X oraz kontrolę języka polskiego i miesięcznych sum marek.
+\end{tcolorbox}
+
+\begin{abstract}
+Na Facebooku i Instagramie dane z monitoringu mediów nie zawierają liczby wyświetleń postów. Sprawdzamy, jak dokładnie
+można oszacować wyświetlenia z widocznych reakcji i obserwujących — zarówno wewnątrz platform publikujących licznik
+(TikTok, YouTube, X), jak i w trybie pełnego przeniesienia bez ani jednego wyświetlenia z platformy docelowej w treningu
+(Facebook, Instagram, Stack Exchange). Prosta regresja liniowa (ridge) na logarytmie lajków i komentarzy, uczona wyłącznie
+na X i YouTube, szacuje wyświetlenia 402 filmów z Facebooka z typowym błędem \xb{2,43} (MAE 0,385 w skali $\log_{10}$;
+tyle samo co model uczony na samym Facebooku: \x{2,42}) oraz 642 rolek z Instagrama z błędem \xb{2,72} (\xb{2,41} po
+uczeniu na świeżo odczytanych danych z X i YouTube). Wewnątrz platformy CatBoost osiąga \xb{1,87} / \xb{2,90} / \xb{3,03}
+(TikTok / YouTube / X) w ścisłej walidacji bez wspólnych marek, autorów ani skopiowanych tekstów, a konformalna regresja
+kwantylowa (CQR) daje trafne przedziały 50\% i 90\%. Audyt eksportu pokazuje, że kluczowy zysk dokładności nie pochodzi ze
+złożoności modelu, lecz ze świeżości odczytu reakcji razem z wyświetleniami oraz odróżniania braków danych od cichych zer.
+\end{abstract}
+
+\begin{tcolorbox}[colback=limebg,colframe=ink,boxrule=0.6pt,left=5pt,right=5pt,top=4pt,bottom=4pt,
+  title={\textbf{Najważniejsze wyniki w skrócie (pojedynczy post, uczciwe porównanie z niezerowym zasięgiem Brand24)}},
+  fonttitle=\small,coltitle=white,colbacktitle=ink]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Scenariusz & Platforma & Posty / marki & \textbf{Nasz błąd} (MAE) & W gr. \x{2} & Brand24 (\texttt{reach>0}) & B24 \texttt{=0} \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Ta sama\\platforma}} & TikTok & 2\,491 / 266 & \xb{1,87} (0,273) & 67\% & dokładny (= wyśw.) & 0\% \\
+ & YouTube & 2\,441 / 273 & \xb{2,90} (0,462) & 43\% & dokładny (= wyśw.) & 2\% \\
+ & X & 1\,803 / 252 & \xb{3,03} (0,482) & 40\% & \x{12,1} (\x{9,3} za wys.) & 9\% \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{Poza platf.\\(0 z celu)}} & Facebook & 402 / 20 & \xb{2,43} (0,385) & 53\% & \x{8,6} (\x{4,1} za wys.) & 11\% \\
+ & Instagram & 642 / 11 & \xb{2,72} (0,435)\textsuperscript{a} & 40\% & \x{8,2} (\x{7,2} za nis.) & \textbf{38\%} \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize
+Typowy błąd to mnożnik $10^{\mathrm{MAE}}$ (np.\ \x{2,43} oznacza, że oszacowanie jest typowo 2,43 razy za duże lub za małe).
+Kolumnę Brand24 oceniamy uczciwie na wierszach z \texttt{b24\_estimated\_reach > 0}; przycięcie zer do 1 podnosi jej błąd do \x{13,1} (FB) i \x{26,4} (IG).
+\textsuperscript{a}Po uczeniu na świeżo odczytanych X + YouTube błąd na Instagramie spada do \xb{2,41}.
+\end{tcolorbox}
+
+% ============================================================================
+\section{Dane z eksportu i jak zebraliśmy własne odczyty}
+
+\subsection{Co zawiera eksport Brand24}
+Punktem wyjścia jest zbiór \textbf{12\,500 wzmianek o 348 markach} z pięciu platform (po 2\,500 na TikToka, YouTube, X,
+Facebooka i Instagrama; 19 kolumn). Około 85\% postów pochodzi z okresu kwiecień--sierpień 2026 r., a 85\% jest w języku
+angielskim (drugim najczęstszym językiem jest polski: 606 wzmianek). Zbiór zawiera m.in.\ \texttt{view\_count},
+\texttt{author\_followers}, \texttt{likes}, \texttt{comments}, \texttt{shares}, \texttt{sentiment}, tekst posta oraz
+kolumnę \texttt{b24\_estimated\_reach}.
+
+Braki danych nie są losowe — zależą silnie od platformy (Tabela~\ref{tab:missing}): na TikToku i YouTube kolumna zasięgu
+Brand24 równa się liczbie wyświetleń (100\% i 99\% wierszy), na X brakuje 25\% wyświetleń (szczególnie dla starszych postów
+z 2025 r., gdzie brakuje 66,5\% wobec 22,4\% w 2026 r.), natomiast na Facebooku i Instagramie wyświetleń w eksporcie nie ma
+w ogóle, a na Instagramie brakuje dodatkowo obserwujących w 92\% wierszy i wszystkich udostępnień.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Udział brakujących wartości (oraz zer w polubieniach) w eksporcie Brand24 (po 2\,500 wierszy na platformę).}
+\label{tab:missing}
+\begin{tabular}{lrrrrr}
+\toprule
+Pole w eksporcie & TikTok & YouTube & X & Facebook & Instagram \\
+\midrule
+\texttt{view\_count} (puste) & 0\% & 1\% & \textbf{25\%} & \textbf{100\%} & \textbf{100\%} \\
+\texttt{author\_followers} (puste) & 0\% & 0\% & 0\% & \textbf{27\%} & \textbf{92\%} \\
+\texttt{comments} (puste) & 0\% & 9\% & \textbf{69\%} & 0\%\textsuperscript{a} & 0\% \\
+\texttt{shares} (puste) & 0\% & \textbf{41\%} & 0\% & 0\% & \textbf{100\%} \\
+\texttt{sentiment} (puste) & 11\% & 11\% & 9\% & \textbf{90\%} & \textbf{90\%} \\
+\texttt{country} (puste) & 4\% & 19\% & \textbf{81\%} & \textbf{79\%} & \textbf{81\%} \\
+\midrule
+\texttt{likes == 0} (wpisane zero) & 4\% & \textbf{26\%} & \textbf{70\%} & \textbf{30\%} & \textbf{46\%} \\
+\texttt{b24\_estimated\_reach == 0} & 0\% & 2\% & 11\% & 9\% & \textbf{43\%} \\
+\bottomrule
+\end{tabular}
+\par\footnotesize\textsuperscript{a}Na Facebooku kolumna \texttt{comments} nie ma \texttt{NaN}, lecz w próbie odczytanych
+filmów niemal wszystkie wiersze miały wpisane zero (6 z 152 niezerowych), mimo tysięcy komentarzy na stronach.
+\end{table}
+
+\subsection{Jak zebraliśmy prawdziwe wyświetlenia i świeże odczyty (listopad 2026)}
+Aby rzetelnie ocenić modele bez zgadywania, zebraliśmy samodzielnie wyświetlenia \textbf{razem z lajkami i komentarzami z tej
+samej chwili} (wszystkie surowe URL-e i nazwy kont pozostają lokalnie i nie trafiają do raportu ani repozytorium):
+\begin{itemize}
+  \item \textbf{Facebook (402 filmy, 20 marek):} pełny przegląd wszystkich 2\,500 linków wykazał, że 2\,030 to zwykłe posty
+        lub zdjęcia bez licznika wyświetleń, a 470 to filmy/Reels z publicznym polem \texttt{video\_view\_count}. Z 470 filmów
+        68 zostało usuniętych — pozostałe \textbf{402} to kompletny mierzalny podzbiór. Ponowny odczyt 60 filmów po 3 dniach
+        dał iloraz równy dokładnie \textbf{1,000} na każdym z 60 postów (publiczny licznik FB jest statyczny / cache'owany).
+  \item \textbf{Instagram (642 rolki, 11 marek):} anonimowo Instagram nie zwraca wyświetleń (0/160). Z zalogowanej sesji
+        odczytaliśmy 694 z 976 rolek (261 usuniętych, 19 bez licznika); po wykluczeniu 54 rolek z ukrytymi lajkami do głównej
+        oceny trafiły \textbf{642 rolki}. Zwykłe posty zdjęciowe/karuzele nie mają licznika.
+  \item \textbf{Ponowne odczyty z tej samej chwili (TT / YT / X):} odczytaliśmy ponownie \textbf{2\,297} filmów z YouTube
+        (\texttt{yt-dlp}, z czego 1\,376 ma kompletne reakcje), \textbf{2\,013} postów z X (FxTwitter, zweryfikowany na 50
+        postach wobec płatnego API X: \textbf{98\% identycznych wartości}, mediana ilorazu 1,000) oraz pilotażowe \textbf{426}
+        z 500 postów TikToka.
+  \item \textbf{Dodatkowe próbki zewnętrzne:} 203 filmy osób trzecich z YouTube (60 marek bez oficjalnych kanałów), 98 postów
+        z 7-dniowego strumienia płatnego API X (1,47 USD), \textbf{538 pytań ze Stack Exchange} o 48 markach (szósta platforma
+        jako test negatywny) oraz \textbf{panel 51 autorów YouTube$\leftrightarrow$X} (1\,578 filmów YT + 400 postów X, koszt 2 USD).
+\end{itemize}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Zestawienie danych z widocznymi wyświetleniami użytych w modelowaniu i ocenie.}
+\label{tab:data}
+\begin{tabular}{lrrlrrr}
+\toprule
+Platforma & Marki & Autorzy & Źródło wyświetleń & Posty z wyśw. & Mediana wyśw. & Wyśw./lajk \\
+\midrule
+TikTok & 266 & 2\,411 & eksport Brand24 & 2\,491 & 729 & 25 \\
+YouTube & 273 & 2\,041 & eksport Brand24 & 2\,441 & 433 & 26 \\
+X & 252 & 1\,658 & eksport Brand24 & 1\,803 & 27 & 22 \\
+Facebook & 20 & $\ge$182\textsuperscript{a} & nasz odczyt (filmy) & 402 & 1\,413 & 35 \\
+Instagram & 11 & 541\textsuperscript{b} & nasz odczyt (rolki) & 642 & 504 & 53 \\
+\bottomrule
+\end{tabular}
+\par\footnotesize\textsuperscript{a}Autor znany dla 74\% filmów. \textsuperscript{b}Właściciel odczytany z publicznej strony
+rolki dla 627 z 642 rolek (98\%). Wyśw./lajk: mediana stosunku na postach z co najmniej jednym lajkiem.
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{../preprint/fig/data_overview_pl.png}
+\caption{Wyświetlenia a polubienia na wszystkich pięciu platformach (skala logarytmiczna).
+\capdet{Dziesięciokrotnie większa liczba lajków wiąże się z 6--12 razy większą liczbą wyświetleń na każdej platformie.
+TikTok, YouTube, X: eksport Brand24; Facebook (filmy) i Instagram (rolki): nasz odczyt z tej samej chwili.}}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Audyt jakości eksportu: nieświeżość liczników i fałszywe zera}
+Porównanie eksportu Brand24 z naszymi świeżymi odczytami ujawniło trzy kluczowe zjawiska (Rys.~\ref{fig:audit}):
+\begin{enumerate}
+  \item \textbf{Nieświeżość wyświetleń na X i YouTube:} na 1\,508 postach X świeży odczyt jest medianowo \textbf{\x{2,00} wyższy}
+        niż eksport (Spearman 0,905; wobec płatnego API na 50 postach \x{1,79}). Na YouTube świeży odczyt jest medianowo
+        \textbf{\x{1,35} wyższy} (p90 \x{20,7}, Spearman 0,856), a na TikToku tylko \x{1,09} (Spearman 0,953). Oznacza to, że
+        eksport dobrze trzyma kolejność, lecz zaniża poziomy i przesuwa listę top 1\% wirali: po świeżym odczycie w top 1\%
+        zostaje tylko \textbf{11 z 22} postów YouTube i \textbf{9 z 15} postów X.
+  \item \textbf{Fałszywe zera lajków na YouTube (E233):} sprawdziliśmy na stronach 20 filmów, które w eksporcie miały
+        \texttt{likes = 0}. Aż \textbf{10 z 20} miało dodatnią liczbę lajków, tylko 6 było prawdziwym zerem, a 4 były nieznane.
+        Ciche zero w eksporcie często oznacza więc brak pobrania danych, a nie brak reakcji.
+  \item \textbf{Nieświeże reakcje na Facebooku (E177):} lajki Facebooka w eksporcie są medianowo \x{2,0} niższe od bieżących
+        reakcji, a komentarze są prawie zawsze zerowe — co podwaja błąd każdego modelu opartego na reakcjach.
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.48\textwidth]{../../../figures/brand24_x_export_vs_read_pl.png}\hfill
+\includegraphics[width=.48\textwidth]{../../../figures/brand24_yt_zero_likes_pl.png}
+\caption{Audyt jakości eksportu Brand24 (E204, E233).
+\capdet{Po lewej: 1\,508 postów X — eksport Brand24 systematycznie zaniża wyświetlenia (\x{2,00} w medianie, ale rangi są stabilne:
+Spearman 0,905). Po prawej: kontrola 20 filmów YouTube wpisanych jako \texttt{likes = 0} w eksporcie — połowa (10/20) ma dodatnie
+lajki na stronie.}}
+\label{fig:audit}
+\end{figure}
+
+% ============================================================================
+\clearpage
+\section{Metoda, walidacja i uczciwe porównanie z kolumną Brand24}
+
+\subsection{Metryki, ścisła walidacja i przedziały niepewności CQR}
+Ze względu na silną skośność rozkładu wyświetleń (mediana 366, maksimum 16 mln) przewidujemy $y = \log_{10}(\text{wyświetlenia})$.
+Główną miarą błędu jest MAE w skali $\log_{10}$ oraz jego intuicyjny odpowiednik — \textbf{typowy błąd} $10^{\mathrm{MAE}}$
+(MAE $0,30 \approx \text{\x{2}}$). Wszystkie przedziały ufności pochodzą z bootstrapu po markach (95\% CI).
+
+\textbf{Walidacja bez przecieku.} Posty łączymy w spójne komponenty, jeśli mają wspólną markę, wspólnego autora lub
+identyczny tekst, i dopiero całe komponenty dzielimy na 5 fałdów (E55, E222). Każdy post testowy dotyczy więc marki i autora
+niewidzianych w treningu. Dodatkowo walidacja czasowa (\emph{rolling-origin}, trening na wcześniejszych miesiącach, test na
+V--VIII 2026) daje błędy niemal identyczne jak CV po markach (TikTok 0,270, YouTube 0,450, X 0,473 — brak dryfu w czasie).
+
+\textbf{Dwa modele i przedziały CQR.} Wewnątrz platformy (TikTok, YouTube, X) stosujemy \textbf{CatBoost}~\cite{catboost} (funkcja straty MAE)
+na 8 cechach: $\log(1+x)$ dla obserwujących, lajków, komentarzy i udostępnień oraz 4 jawnych flagach braków danych. Poza
+platformą (Facebook, Instagram, Stack Exchange) — jako transfer bez etykiet z dziedziny docelowej~\cite{tatar2014,shulman2016,roy2013,bendavid2010} —
+stosujemy prostą \textbf{regresję grzbietową (ridge)}~\cite{hoerl1970} na dwóch polach obecnych
+wszędzie: $\log(1+\text{lajki})$ i $\log(1+\text{komentarze})$, uczoną wyłącznie na X i YouTube (0 postów z celu w treningu).
+Dla każdego posta wyznaczamy skalibrowane przedziały 50\% i 90\% metodą \textbf{konformalnej regresji kwantylowej (CQR)}~\cite{romano2019}:
+surowe kwantyle 5--95\% pokrywały tylko 74\% postów, a CQR przywraca 87--91\% pokrycia w platformie (oraz 90--93\% na przyszłych
+miesiącach). Szerokość pasma 50\% wynosi \x{2,8}--\x{7,6}, a pasma 90\% \x{14}--\x{98}.
+
+\subsection{Uczciwe porównanie z regułą Brand24 i drabina świeżości (E241)}
+Z naszej rekonstrukcji (E99, E111, E168) wynika, że kolumna \texttt{b24\_estimated\_reach} na platformach bez wyświetleń zachowuje
+się jak reguła $\max(k\cdot\text{reakcje},\; c(\text{obs.})\cdot\text{obserwujący})$, gdzie $k\approx 700$ na X, $100$ na FB i
+$20$ na IG (wobec realnych median wyświetleń na lajk: 22 na X, 35 na FB, 53 na IG).
+
+Aby porównanie z Brand24 było w pełni uczciwe, rozdzieliliśmy w eksperymencie E241 dwa efekty: (1) wiersze, w których eksport ma
+\texttt{b24\_estimated\_reach == 0} (9,1\% X, 10,7\% FB, \textbf{37,5\% IG}), oraz (2) różnicę między starymi reakcjami z eksportu
+a świeżym odczytem reakcji (Tabela~\ref{tab:ladder}, Rys.~\ref{fig:needs_final}). Nawet po wykluczeniu zer nasz model jest
+\textbf{3--4 razy dokładniejszy} na dokładnie tym samym podzbiorze postów — a na Facebooku większość poprawy (z \x{6,8} do \x{2,43})
+daje sam świeży odczyt reakcji razem z wyświetleniami.
+
+\begin{table}[!htb]
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption{Drabina dokładności na Facebooku (402 filmy) i Instagramie (642 rolki) — rozbicie wpływu zer i świeżości danych (E241).}
+\label{tab:ladder}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Platforma & Wariant oceny & Posty & MAE ($\log_{10}$) & Typowy błąd \\
+\midrule
+\multirow{4}{*}{Facebook}
+ & Brand24 wszystkie (10,7\% zer przycięte do 1) & 402 & 1,119 & \x{13,14} \\
+ & Brand24 uczciwie: tylko \texttt{reach > 0} (mediana \x{4,1} za wys.) & 359 & 0,932 & \x{8,56} \\
+ & Nasz ridge X+YT na \textbf{starych} reakcjach z eksportu Brand24 & 402 & 0,831 & \x{6,77} \\
+ & \textbf{Nasz ridge X+YT na świeżych reakcjach (0 FB w treningu)} & 402 & \textbf{0,385} & \xb{2,43} \\
+\midrule
+\multirow{4}{*}{Instagram}
+ & Brand24 wszystkie (37,5\% zer przycięte do 1) & 642 & 1,422 & \x{26,44} \\
+ & Brand24 uczciwie: tylko \texttt{reach > 0} (mediana \x{7,2} za nis.) & 401 & 0,911 & \x{8,16} \\
+ & Nasz ridge X+YT (źródło: eksport) na świeżych reakcjach & 642 & 0,435 & \x{2,72} \\
+ & \textbf{Nasz ridge X+YT (źródło: świeży odczyt) na świeżych reakcjach} & 642 & \textbf{0,383} & \xb{2,41} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{../preprint/fig/preprint_needs_pl.png}
+\caption{Jak różne zestawy pól wejściowych wpływają na typowy błąd (E176, E177).
+\capdet{Panel A (poza platformą): na Facebooku przejście ze starych reakcji z eksportu na świeże reakcje z tej samej chwili
+obniża błąd z \x{6,77} do \x{2,43}; same komentarze bez lajków dają \x{6,3}--\x{7,4}. Panel B (ta sama platforma): brak
+obserwujących prawie nie szkodzi na TikToku, a brak reakcji podnosi błąd do \x{3,8}--\x{5,2}; osobny model na dany wzorzec
+braków zawsze bije wstawianie zer.}}
+\label{fig:needs_final}
+\end{figure}
+
+% ============================================================================
+\section{Główne wyniki: wewnątrz platformy i transfer bez etykiet z celu}
+
+\paragraph{Wewnątrz platformy i poza nią.} Rys.~\ref{fig:main} pokazuje estymaty wobec prawdziwych wyświetleń dla wszystkich
+pięciu platform. Wewnątrz platformy CatBoost bije stały mnożnik lajków na każdej platformie (\x{1,87} vs \x{2,23} na TikToku,
+\x{2,90} vs \x{4,06} na YouTube, \x{3,03} vs \x{3,63} na X). Poza platformą regresja ridge uczona na X + YouTube osiąga na
+Facebooku \x{2,43} (95\% CI \x{2,05}--\x{3,03}), tyle samo co ridge uczony na samym Facebooku (\x{2,42}; różnica 0,001, CI obejmuje
+zero), a na Instagramie \x{2,72} (CI \x{2,49}--\x{3,05}) wobec \x{2,41} dla własnego modelu IG. Kolejność postów zachowuje się
+bardzo dobrze (Spearman 0,91 na FB i 0,86 na IG). Złożone modele (CatBoost, MLP, augmentacje danych) przenoszą się poza
+platformę gorzej niż prosty ridge o 0,014--0,062 MAE.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{../preprint/fig/preprint_main_pl.png}
+\caption{Oszacowane a prawdziwe wyświetlenia na wszystkich pięciu platformach.
+\capdet{Każda kropka to jeden post. TikTok, YouTube, X: CatBoost (ta sama platforma, ścisła walidacja). Facebook (402 filmy)
+i Instagram (642 rolki): regresja ridge na lajkach i komentarzach uczona wyłącznie na X i YouTube. Szary pas: w granicach \x{2}.}}
+\label{fig:main}
+\end{figure}
+
+\paragraph{Różne zestawy treningowe i test na szóstej platformie (Stack Exchange).} Wynik na Facebooku i Instagramie nie
+zależy od wyboru pary X + YouTube: mediana błędu po wszystkich 15 kombinacjach platform źródłowych bez celu wynosi \x{2,58} na
+FB i \x{2,65} na IG (Tabela~\ref{tab:combos}). Wyjątkiem jest X, gdzie 62\% postów nie ma lajka, a wyświetlenia w eksporcie są
+przestarzałe; po zastąpieniu eksportu naszym świeżym odczytem (E238) transfer poza platformą niemal zrównuje się z modelem
+wewnątrz platformy (YouTube \x{2,14} vs \x{2,10}, X \x{3,01} vs \x{2,96}, Instagram \x{2,41} vs \x{2,41}). Z kolei na
+\textbf{Stack Exchange} (538 pytań o 48 markach, głos za = lajk, odpowiedzi+komentarze = komentarze) przenosi się wyłącznie
+kolejność (Spearman 0,57), ale poziom zawodzi (\x{3,14} wobec stałej mediany \x{1,96}), ponieważ 96\% pytań jest zaniżonych —
+stosunek wyświetleń do lajków przenosi się więc między platformami wideo/społecznościowymi, a nie na serwis Q\&A.
+
+\input{../preprint/combos_table}
+
+\paragraph{Trzy przedziały zamiast liczby i skąd bierze się pozostały błąd.} Po pocięciu estymacji poza platformą na trzy
+przedziały ($<1$ tys., 1--10 tys., $>10$ tys., Rys.~\ref{fig:bins}) zrównoważona trafność wynosi 78\% (TikTok), 76\% (Facebook),
+70\% (YouTube) i 65\% (Instagram) wobec 33\% przy zgadywaniu; pomyłki o dwa przedziały zdarzają się w 0,2--1,9\% postów (na X
+klasyfikacja zawodzi — 95\% postów ma $<1$ tys. wyświetleń). Posty o praktycznie identycznych reakcjach i obserwujących nadal
+różnią się w wyświetleniach o \x{2,8} / \x{6,0} / \x{4,6} (sufit szumu MAE $\ge$ 0,22 / 0,39 / 0,33; E56). Błąd jest największy
+dla postów bez reakcji (Rys.~\ref{fig:tails}) oraz dla górnego 1\% (zaniżanie przez regresję do średniej).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{../preprint/fig/preprint_bins_pl.png}
+\caption{Oszacowanie poza platformą (ridge uczony na pozostałych czterech) pocięte na trzy przedziały wyświetleń.}
+\label{fig:bins}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.48\textwidth]{../../../figures/deck_tails_pl.png}\hfill
+\includegraphics[width=.48\textwidth]{../../../figures/deck_reread_pl.png}
+\caption{Rozkład błędu po liczbie reakcji i wpływ świeżego odczytu źródła.
+\capdet{Po lewej: model ściąga skrajne wartości do środka, a błąd spada wraz z liczbą reakcji. Po prawej: odczyt reakcji
+razem z wyświetleniami wyraźnie obniża błąd transferu na YouTube, X i Instagramie (E238).}}
+\label{fig:tails}
+\end{figure}
+
+% ============================================================================
+\section{Co przetestowaliśmy i nie pomogło: rodziny modeli i 20+ źródeł cech}
+
+Na ścisłym podziale bez wspólnych marek, autorów i tekstów (E237) przetestowaliśmy 12 rodzin modeli z zagnieżdżonym strojeniem
+hiperparametrów oraz modele fundacyjne dla tabel (TabPFN v2~\cite{tabpfn}, TabICL) i sieci grafowe (GraphSAGE~\cite{graphsage}). Prawie wszystkie nieliniowe
+rodziny zbiegają do tego samego błędu (Tabela~\ref{tab:models}): TabPFN v2 poprawia CatBoost zaledwie o 0,002--0,014 MAE, ale
+liczy się ok.\ 150 razy wolniej, a pełny stos wszystkich rodzin daje zysk \x{1,03}--\x{1,07} kosztem utrzymania kilkunastu modeli.
+
+Przetestowaliśmy też ponad 20 dodatkowych źródeł danych i reprezentacji (Rys.~\ref{fig:methods}): cechy tekstowe (TF-IDF,
+osadzenia zdań e5~\cite{e5}, VADER, słowa kluczowe CTA/giveaway), etykiety AI typu wzmianki i sentymentu (3 przebiegi, $\kappa = 0,71$--$0,79$),
+grafy podobieństwa tekstów (GraphSAGE) i grafy autor--marka--hashtag (metapath2vec, cechy spektralne), dane zewnętrzne o markach
+(Wikipedia pageviews, Wikidata: przychody, zatrudnienie, wiek firmy), szum wokół marki w strumieniu, kalendarz i święta,
+augmentacje dla dużych postów (SMOGN) oraz reprezentacje bez etykiet (SCARF). \textbf{Żadne z nich nie poprawiło błędu o więcej
+niż \x{1,04}}, a na Facebooku dodanie osadzeń tekstu wręcz pogorszyło transfer (MAE $0,385 \to 0,436$).
+
+\begin{table}[!htb]
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption{Porównanie rodzin modeli na tej samej platformie — ścisły podział marka $\cup$ autor $\cup$ tekst (E237).
+\capdet{8 pól (obserwujący, reakcje, flagi braków), strojenie zagnieżdżone (40 ustawień na fałd). Transformer i stos wszystkich
+rodzin pochodzą z podziału po samych markach. 95\% CI dla CatBoost: $\pm$0,012 / $\pm$0,021 / $\pm$0,021.}}
+\label{tab:models}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & TikTok & YouTube & X \\
+\midrule
+\textit{Odniesienia:} mediana / mnożnik obs. / lajków & \x{4,60} / \x{8,30} / \x{2,23} & \x{8,79} / \x{7,16} / \x{4,06} & \x{4,65} / \x{7,57} / \x{3,63} \\
+\midrule
+Regresja liniowa (ridge / lasso / elastic net) & 0,279 (\x{1,90}) & 0,545 (\x{3,51}) & 0,490 (\x{3,09}) \\
+kNN / SVR (jądro RBF) & 0,284 / 0,273 & 0,480 / 0,468 & 0,498 / 0,486 \\
+Las losowy / Extra Trees / LightGBM & 0,274 / 0,274 / 0,274 & 0,460 / 0,459 / 0,462 & 0,476 / 0,479 / 0,479 \\
+XGBoost / \textbf{CatBoost (końcowy)} & 0,271 / \textbf{0,271 (\x{1,87})} & 0,455 / \textbf{0,457 (\x{2,87})} & 0,477 / \textbf{0,477 (\x{3,00})} \\
+MLP / GraphSAGE (graf tekstów) / Transformer & 0,277 / 0,281 / 0,289 & 0,459 / 0,483 / 0,454 & 0,491 / 0,484 / 0,490 \\
+TabPFN v2 / TabICL (modele fundacyjne) & 0,269 / 0,273 & 0,443 / 0,447 & 0,473 / 0,478 \\
+Średnia 3 najlepszych / Stos wszystkich rodzin & 0,270 / 0,260 & 0,451 / 0,425 & 0,476 / 0,441 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{../preprint/fig/preprint_methods_pl.png}
+\caption{Wpływ ponad 20 dodatkowych źródeł cech i metod na błąd modelu (w prawo = lepiej; żadne źródło nie daje więcej niż \x{1,04}).}
+\label{fig:methods}
+\end{figure}
+
+% ============================================================================
+\section{Historia autora: ta sama platforma vs panel 51 twórców (\texorpdfstring{YT $\leftrightarrow$ X}{YT <-> X})}
+
+Największa pojedyncza rezerwa dokładności nie tkwi w treści ani w architekturze modelu, lecz w \textbf{poziomie konkretnego
+autora}: około dwie trzecie pozostałego błędu na TikToku i YouTube ma charakter stałego poziomu autora (korelacja między
+pierwszym a kolejnymi postami autora wynosi \textbf{0,68--0,70}, E68/E70). Ściągnięta korekta o wcześniejsze wyświetlenia tego
+samego autora na tej samej platformie zmniejsza błąd o \textbf{+0,10--0,16 MAE} (\x{1,3}--\x{1,4}; Rys.~\ref{fig:author}A),
+jednak w pojedynczym eksporcie Brand24 powtarzający się autorzy stanowią tylko 3--16\% postów.
+
+Sprawdziliśmy więc, czy historię autora można przenieść \textbf{między platformami} (E240 + E242). Z 200 najaktywniejszych
+kanałów YouTube w naszych danych 82 linkowały konto X w zakładce \texttt{/about}, a dla \textbf{51 twórców} zebraliśmy
+jednocześnie ostatnie filmy z YouTube (1\,578) oraz ostatnie posty z X z wyświetleniami (400; koszt API 2,00 USD).
+Mediany wyświetleń autora korelują między YouTube a X umiarkowanie (\textbf{Spearman 0,505}, Rys.~\ref{fig:author}B).
+Walidacja krzyżowa pogrupowana po autorach (Tabela~\ref{tab:panel}) daje jasny wniosek:
+\begin{itemize}
+  \item \textbf{W chwili publikacji (bez reakcji):} znajomość mediany YouTube autora obniża błąd na X z \x{7,68} do \x{5,75}
+        ($-$0,125 MAE, 95\% CI [$-$0,252; 0,000]).
+  \item \textbf{Gdy pojawią się lajki i komentarze:} dodanie mediany z YouTube daje \textbf{zero zysku} ($-$0,001 MAE, CI
+        [$-$0,028; +0,027]). Ogólną wielkość twórcy przejmują już same reakcje na X — dodatkową informacją ponad reakcje jest
+        dopiero specyficzny dla danej platformy stosunek wyświetleń do lajków z historii autora \emph{na tej samej platformie}.
+\end{itemize}
+
+\begin{table}[!htb]
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption{Test prioru międzyplatformowego (mediana YouTube $\to$ wyświetlenia X) na panelu 51 autorów i 400 postów X (E242).}
+\label{tab:panel}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Scenariusz (5-krotna CV po autorach) & Baza MAE (\x{}) & + mediana YT (\x{}) & $\Delta$ MAE [95\% CI] \\
+\midrule
+Chwila publikacji (bez reakcji, wobec mediany) & 0,885 (\x{7,68}) & \textbf{0,760 (\x{5,75})} & \textbf{$-$0,125} [$-$0,252; 0,000] \\
+Z lajkami i komentarzami na X & 0,496 (\x{3,13}) & 0,495 (\x{3,13}) & $-$0,001 [$-$0,028; +0,027] \\
+Z lajkami, komentarzami i udostępnieniami & 0,489 (\x{3,08}) & 0,489 (\x{3,08}) & 0,000 [$-$0,026; +0,027] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.48\textwidth]{../../../figures/deck_author_pl.png}\hfill
+\includegraphics[width=.48\textwidth]{../../../figures/brand24_author_panel_pl.png}
+\caption{Historia autora wewnątrz platformy (po lewej) oraz panel 51 autorów między YouTube a X (po prawej, E240/E242).}
+\label{fig:author}
+\end{figure}
+
+% ============================================================================
+\section{Dodatkowe analizy: graf wzmianek spoza marki, skoki kont, język polski i sumy miesięczne}
+
+\subsection{Wykrywanie wzmianek spoza marki grafem tekstu (Louvain + e5, E224 i E234)}
+Ponieważ monitoring mediów dopasowuje wzmianki po słowach kluczowych, zbadaliśmy, jak często post przypisany do danej marki
+w rzeczywistości jej nie dotyczy i czy można to wykrywać \textbf{bez dostępu do wyświetleń}.
+
+\paragraph{Jak liczymy wynik podejrzaności (4 kroki).} Dla wszystkich 12\,500 postów (wyłącznie tytuł + treść i przypisana
+etykieta marki) obliczamy cztery niezależne sygnały, uśredniane w rangach percentylowych:
+\begin{enumerate}
+  \item \textbf{Detektor leksykalny:} czy nazwa marki (lub jej złączony uchwyt) w ogóle występuje w tekście — brak występuje
+        w \textbf{6,7\%} postów (niska moc separacji: AUC ważone 0,533, bo słowo kluczowe prawie zawsze jest obecne).
+  \item \textbf{Centroid osadzeń e5:} robust $z$-score podobieństwa kosinusowego posta do średniego wektora pozostałych
+        postów jego marki (\emph{leave-self-out}, AUC 0,616).
+  \item \textbf{Grafy 10-NN (e5 i TF-IDF) + społeczności Louvain:} dla każdej platformy łączymy post z $k=10$ najbliższymi
+        tekstowo postami i dzielimy graf algorytmem Louvain (10--37 społeczności tematycznych na platformę). Następnie liczymy
+        wygładzony \textbf{log-lift} udziału tej samej marki wśród 10 sąsiadów oraz w całej społeczności Louvain $C$ wobec
+        udziału bazowego marki $p_m$ (ze znakiem ujemnym, czyli wysoka wartość = post w obcej społeczności):
+        \[
+          \text{score}_{\text{graf}}(i) = -\log\frac{n_{\text{sąs},m} + \alpha p_m}{(k + \alpha)\,p_m}
+          \;-\;\log\frac{n_{C,m} + \alpha p_m}{(|C| + \alpha)\,p_m}.
+        \]
+        To \textbf{najsilniejszy pojedynczy detektor}: graf e5 osiąga AUC ważone \textbf{0,742} (0,693 surowe; graf TF-IDF 0,670).
+  \item \textbf{Klasyfikator marki (one-vs-rest TF-IDF OOF):} niskie prawdopodobieństwo $P(\text{przypisana marka}\mid\text{tekst})$
+        wskazuje obcy kontekst (AUC ważone 0,686). Połączenie cech grafowych i tekstowych w stosie (E234) podnosi AUC do \textbf{0,766}.
+\end{enumerate}
+
+\paragraph{Wyniki z próby 300 postów i realne kolizje.} Wylosowaliśmy 300 postów warstwowo po decylach wyniku (wszystkie 5
+platform) i oceniliśmy je w 3 ślepych przebiegach AI z adjudykacją (Fleiss $\kappa = 0,811$, jednomyślność 88,7\%; etykiety
+oczekują na weryfikację ręczną 50--100 postów w B31). Przy ścisłej definicji („marka musi być tematem posta”) aż \textbf{64,3\%}
+wzmianek (95\% CI 55,8--72,6\%; per platforma: Instagram 77\%, YouTube 71\%, X 64\%, TikTok 59\%, Facebook 44\%) to wzmianki
+spoza marki. W decylach 1--5 udział ten wynosi ok.\ 47\%, natomiast od decyla 6 skacze do 80--91\%, dając w \textbf{top 10\%
+precyzję 84,4\%} (w top 5\%: 78,4\%). Tabela~\ref{tab:collisions} zestawia konkretne, zanonimizowane mechanizmy kolizji
+wykryte w danych.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Realne, zanonimizowane mechanizmy kolizji wykrywane przez graf Louvain + e5 (E224, E35).}
+\label{tab:collisions}
+\begin{tabular}{@{}L{.19\textwidth}L{.37\textwidth}L{.38\textwidth}@{}}
+\toprule
+Marka (platforma) & Co było w poście (parafraza) & Co widzi graf Louvain + e5 / skutek \\
+\midrule
+\textbf{Cricket Wireless} (TT/YT) & Seria 20+ postów o meczach i skrótach krykieta (sportu), nie o operatorze. & 10/10 sąsiadów w klastrze sportowym; odfiltrowanie top 5\% usuwa \textbf{50,7\%} wyświetleń marki. \\
+\textbf{Gap} (TikTok) & Zawodnik opisuje skok („gap”) między rampami na torze motocrossowym. & Sąsiedzi z motocrossu, 0 z odzieży; słowo „gap” zmyliło filtr leksykalny. \\
+\textbf{Mollie} (Facebook) & Agencja nieruchomości dziękuje agentce o imieniu Mollie (9/10 próbki off-brand). & Klaster ogłoszeń nieruchomości zamiast fintech/płatności. \\
+\textbf{Staples} (X) & Wpis o narzędziach AI: „not workflow staples” (zwykły rzeczownik). & Klaster AI/SaaS, niemal zerowe $P(\text{Staples})$ z klasyfikatora i grafu. \\
+\textbf{Puma} (Instagram) & Opis rolki złożony wyłącznie z listy hashtagów modowych bez treści o marce. & W grafie łączy się ze spamem hashtagowym innych marek $\to$ ujemny lift. \\
+\textbf{Lenovo} (YouTube) & Reklama etui z listą kilkunastu kompatybilnych marek telefonów. & Wysoki $z$-score od centroidu Lenovo; szablon aukcyjny akcesoriów. \\
+\textbf{AT\&T / Dunkin'} (X/TT) & Wydarzenia na AT\&T Stadium (50\% w D10); rozbita nazwa „Dunkin” i „Dunkin'”. & Oddzielna społeczność stadionowa; rozbicie nazwy usuwa 80--98\% wyśw.\ w top 5\%. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Wpływ na model i sumy marek.} Posty spoza marki nie psują samego modelu wyświetleń (MAE na top 5\% podejrzanych to
+0,385 wobec 0,398 na reszcie), natomiast zniekształcają sumy przypisane do konkretnych marek: przy usunięciu górnych 5\% flag
+mediana spośród 319 marek zachowuje \textbf{99,8\%} wyświetleń, ale \textbf{15\% marek traci ponad 10\%}, a \textbf{8,5\% ponad
+25\%} (najwięcej: Dunkin $-$98,3\%, Subaru $-$80,7\%, YouTube $-$51,5\%, Cricket Wireless $-$50,7\%, Authentic Brands Group
+$-$40,5\%, Samsung $-$34,8\%, Dairy Queen $-$25,3\%).
+
+\subsection{Zastosowania operacyjne i wykrywanie skoków małych kont (E185--E188, E235)}
+Oszacowania sprawdziliśmy w czterech zastosowaniach biznesowych (Rys.~\ref{fig:side}):
+\begin{itemize}
+  \item \textbf{Alert o wybiciu z wczesnego odczytu:} z pierwszego wczesnego sprawdzenia wyświetleń i reakcji model wskazuje
+        5\% postów trafiających do końcowego top 5\% z precyzją \textbf{0,82 / 0,86 / 0,71} (wobec 0,71 / 0,64 / 0,35 z samych
+        reakcji). Natomiast przy jednorazowym odczycie do alertu top 1\% lepsze są surowe lajki niż regresja MAE (E104/E106).
+  \item \textbf{Ranking marek w branży:} sumowanie oszacowań odtwarza kolejność marek w parach branża--miesiąc ze współczynnikiem
+        Kendalla \textbf{0,73 / 0,70 / 0,60} (TikTok / YouTube / X).
+  \item \textbf{Wartość medialna (EMV):} oszacowana wartość mieści się w $\pm 50\%$ prawdy dla \textbf{61\% / 57\% / 47\%} marek
+        (wobec zaledwie 2\% dla reguły Brand24 na X).
+  \item \textbf{Skoki małych kont bez wyświetleń (E235):} konta $\le$1\,000 obserwujących, które nagle osiągają $\ge$\x{30} więcej
+        wyświetleń niż typowe konto tej wielkości (na TikToku 23 małe konta skaczące z ok.\ 600 do ok.\ 185 tys.\ wyświetleń), wykrywamy
+        z samego ilorazu lajki / obserwujący z \textbf{AUC 0,98} na TikToku (96\% wykrytych; YouTube 0,86; X 0,89).
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{../preprint/fig/preprint_side_pl.png}
+\caption{Zastosowania na TikToku, YouTube i X: alert z pierwszego odczytu, ranking marek w branży i wartość medialna EMV.}
+\label{fig:side}
+\end{figure}
+
+\subsection{Kontrola języka polskiego (nie-EN) i miesięczne sumy marek (E243)}
+Ponieważ Brand24 działa silnie na rynkach nieanglojęzycznych (w tym w Polsce), sprawdziliśmy błąd osobno dla postów po angielsku,
+nieanglojęzycznych i polskich (Tabela~\ref{tab:lang_monthly}). Wewnątrz platformy różnice są małe, natomiast w transferze na
+Facebooka i Instagrama anglojęzyczny zbiór treningowy (97\% EN) systematycznie \textbf{zaniża posty nieanglojęzyczne i polskie}
+(FB: EN \x{2,22} vs PL \x{4,41}, bias +0,56; IG: EN \x{2,60} vs PL \x{2,84}, bias +0,42) — rynki lokalne wymagają więc osobnej
+kalibracji poziomu.
+
+Dla raportowania miesięcznego (marko-miesiące z $\ge$5 postami) jednoparametrowa kalibracja sumy daje błąd \x{1,68} (TikTok,
+392 marko-miesiące), \x{2,07} (YouTube, 324) i \x{2,35} (X, 232) przy uczciwym pokryciu 80\% przedziału konformalnego
+(\textbf{78--82\%}) — podczas gdy kolumna zasięgu Brand24 na X ma błąd \textbf{\x{10,39}} i trafia w granice \x{2} tylko dla
+\textbf{6,9\%} marko-miesięcy (mediana \x{11,4} za wysoko; Rys.~\ref{fig:final_b24}).
+
+\begin{table}[!htb]
+\centering\small
+\caption{Kontrola językowa (EN vs nie-EN vs PL) oraz miesięczne sumy marek $\ge 5$ postów (E243).}
+\label{tab:lang_monthly}
+\begin{tabular}{lccc|ccc}
+\toprule
+& \multicolumn{3}{c|}{\textbf{Błąd wg języka (pojedynczy post)}} & \multicolumn{3}{c}{\textbf{Miesięczne sumy marek ($\ge$5 postów)}} \\
+Platforma & EN & Nie-EN & Polski (n) & Błąd kalibr. & W gr. \x{2} & Pokrycie 80\% \\
+\midrule
+TikTok & \x{1,87} & \x{2,00} & --- & \x{1,68} (392) & 76\% & 79\% \\
+YouTube & \x{2,88} & \x{3,52} & \x{3,76} (29) & \x{2,07} (324) & 63\% & 82\% \\
+X (nasz / Brand24) & \x{3,04} & \x{2,63} & --- & \textbf{\x{2,35}} / \x{10,39} & \textbf{50\%} / 7\% & 78\% / --- \\
+Facebook (transfer) & \x{2,22} & \x{3,47} & \textbf{\x{4,41}} (43) & \multicolumn{3}{c}{\footnotesize 19 marek łącznie: \x{2,0} po kalibr., Kendall 0,80} \\
+Instagram (transfer) & \x{2,60} & \x{2,96} & \textbf{\x{2,84}} (71) & \multicolumn{3}{c}{\footnotesize 11 marek: za mało do kalibracji sum} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.9\textwidth]{../preprint/fig/final_compare_pl.png}
+\caption{Nasze oszacowanie a kolumna zasięgu Brand24 na tych samych 1\,803 postach X (zasięg jest inną miarą niż wyświetlenia;
+na wykresie z przycięciem 9\% zer do 1: \x{11,47}, na samych niezerowych \x{12,1}).}
+\label{fig:final_b24}
+\end{figure}
+
+% ============================================================================
+\section{Ograniczenia, odtwarzalność i użycie AI}
+
+\begin{itemize}
+  \item \textbf{Zakres formatów i mała liczba marek na FB/IG:} zwykłe posty tekstowe i zdjęcia na FB i IG nie mają publicznego
+        licznika — wszystkie wyniki dotyczą wyłącznie wciąż dostępnych filmów (402, 20 marek) i rolek (642, 11 marek). Trzy
+        największe marki odpowiadają za 39--44\% postów; bez nich błąd rośnie do \x{2,89} / \x{2,96}.
+  \item \textbf{Wyświetlenia $\neq$ unikalny zasięg:} z publicznych stron można mierzyć wyłącznie wyświetlenia (\emph{views}),
+        nie liczbę unikalnych odbiorców.
+  \item \textbf{Strony FB $>1$M obserwujących:} na 70 filmach z takich stron nie udało się skalibrować pasma 90\% (pokrycie
+        80--84\%); w tym przedziale raportujemy wyłącznie estymatę punktową.
+  \item \textbf{Wiek odczytu:} eksport X i YouTube odczytano w medianie po 23 dniach, a nasze odczyty FB/IG po 310--334 dniach;
+        test ze świeżo odczytanym źródłem X+YT (137 dni) potwierdził jednak stabilność wyniku (FB \x{2,44}, IG \x{2,41}).
+  \item \textbf{Etykiety AI:} odsetki wzmianek spoza marki (64,3\%) oraz typów treści opierają się na wielokrotnych ślepych
+        przebiegach modeli językowych ($\kappa = 0,71$--$0,81$) i oczekują na ludzką kontrolę 50--100 postów.
+  \item \textbf{Brak wnioskowania przyczynowego i próba:} 85\% próby pochodzi z IV--VIII 2026 i jest w języku angielskim;
+        wyniki opisują zależności statystyczne w próbie Brand24, nie wpływ przyczynowy.
+\end{itemize}
+
+\paragraph{Odtwarzalność i jawne użycie AI.} Wszystkie analizy są w pełni odtwarzalne ze skryptów w folderze \texttt{src/},
+zapisanych plików liczbowych \texttt{data/processed/*.json} oraz 238 kart eksperymentów w \texttt{agent/vault/} (rejestr:
+\texttt{docs/pl/experiments.md}). Narzędzia AI (Claude Code, DeepSeek, Antigravity) były używane do pisania skryptów
+analiz i pobierania publicznych liczników, uruchamiania eksperymentów, generowania wykresów oraz opracowania tego raportu
+technicznego (pełne logi sesji znajdują się w \texttt{logs/}).
+
+\begin{thebibliography}{99}
+\bibitem{tatar2014} A.~Tatar, M.~D. de~Amorim, S.~Fdida, P.~Antoniadis. A survey on predicting the popularity of web content. \emph{Journal of Internet Services and Applications}, 5:8, 2014.
+\bibitem{shulman2016} B.~Shulman, A.~Sharma, D.~Cosley. Predictability of popularity: gaps between prediction and understanding. \emph{ICWSM}, 2016.
+\bibitem{roy2013} S.~D. Roy, T.~Mei, W.~Zeng, S.~Li. Towards cross-domain learning for social video popularity prediction. \emph{IEEE Transactions on Multimedia}, 15(6), 2013.
+\bibitem{bendavid2010} S.~Ben-David i in. A theory of learning from different domains. \emph{Machine Learning}, 79, 2010.
+\bibitem{catboost} L.~Prokhorenkova i in. CatBoost: unbiased boosting with categorical features. \emph{NeurIPS}, 2018.
+\bibitem{hoerl1970} A.~E. Hoerl, R.~W. Kennard. Ridge regression: biased estimation for nonorthogonal problems. \emph{Technometrics}, 12(1), 1970.
+\bibitem{romano2019} Y.~Romano, E.~Patterson, E.~Cand\`es. Conformalized quantile regression. \emph{NeurIPS}, 2019.
+\bibitem{e5} L.~Wang i in. Text embeddings by weakly-supervised contrastive pre-training. arXiv:2212.03533, 2022.
+\bibitem{graphsage} W.~L. Hamilton, R.~Ying, J.~Leskovec. Inductive representation learning on large graphs. \emph{NeurIPS}, 2017.
+\bibitem{tabpfn} N.~Hollmann i in. Accurate predictions on small data with a tabular foundation model. \emph{Nature}, 637, 2025.
+\end{thebibliography}
+
+\end{document}
