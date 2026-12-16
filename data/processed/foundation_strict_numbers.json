@@ -1,0 +1,150 @@
+{
+ "tabular foundation": {
+  "tiktok": {
+   "CatBoost (final model)": {
+    "MAE": 0.2715,
+    "factor": 1.87
+   },
+   "TabICL": {
+    "MAE": 0.2729,
+    "factor": 1.87
+   },
+   "TabPFN v2": {
+    "MAE": 0.269,
+    "factor": 1.86
+   },
+   "mean CatBoost + TabICL": {
+    "MAE": 0.2701,
+    "factor": 1.86
+   },
+   "mean CatBoost + TabPFN": {
+    "MAE": 0.2691,
+    "factor": 1.86
+   },
+   "mean of all three": {
+    "MAE": 0.2694,
+    "factor": 1.86
+   }
+  },
+  "youtube": {
+   "CatBoost (final model)": {
+    "MAE": 0.4559,
+    "factor": 2.86
+   },
+   "TabICL": {
+    "MAE": 0.4467,
+    "factor": 2.8
+   },
+   "TabPFN v2": {
+    "MAE": 0.4432,
+    "factor": 2.77
+   },
+   "mean CatBoost + TabICL": {
+    "MAE": 0.4473,
+    "factor": 2.8
+   },
+   "mean CatBoost + TabPFN": {
+    "MAE": 0.4454,
+    "factor": 2.79
+   },
+   "mean of all three": {
+    "MAE": 0.4441,
+    "factor": 2.78
+   }
+  },
+  "twitter": {
+   "CatBoost (final model)": {
+    "MAE": 0.4761,
+    "factor": 2.99
+   },
+   "TabICL": {
+    "MAE": 0.4784,
+    "factor": 3.01
+   },
+   "TabPFN v2": {
+    "MAE": 0.473,
+    "factor": 2.97
+   },
+   "mean CatBoost + TabICL": {
+    "MAE": 0.4758,
+    "factor": 2.99
+   },
+   "mean CatBoost + TabPFN": {
+    "MAE": 0.4729,
+    "factor": 2.97
+   },
+   "mean of all three": {
+    "MAE": 0.474,
+    "factor": 2.98
+   }
+  }
+ },
+ "gnn": {
+  "tiktok": {
+   "CatBoost (final model)": {
+    "MAE": 0.2716,
+    "factor": 1.87
+   },
+   "GraphSAGE (text graph)": {
+    "MAE": 0.2809,
+    "factor": 1.91
+   },
+   "MLP (same features, no graph)": {
+    "MAE": 0.2757,
+    "factor": 1.89
+   },
+   "mean CatBoost + GraphSAGE": {
+    "MAE": 0.2667,
+    "factor": 1.85
+   },
+   "mean CatBoost + MLP (control)": {
+    "MAE": 0.2663,
+    "factor": 1.85
+   }
+  },
+  "youtube": {
+   "CatBoost (final model)": {
+    "MAE": 0.4566,
+    "factor": 2.86
+   },
+   "GraphSAGE (text graph)": {
+    "MAE": 0.4833,
+    "factor": 3.04
+   },
+   "MLP (same features, no graph)": {
+    "MAE": 0.4605,
+    "factor": 2.89
+   },
+   "mean CatBoost + GraphSAGE": {
+    "MAE": 0.4501,
+    "factor": 2.82
+   },
+   "mean CatBoost + MLP (control)": {
+    "MAE": 0.4439,
+    "factor": 2.78
+   }
+  },
+  "twitter": {
+   "CatBoost (final model)": {
+    "MAE": 0.4774,
+    "factor": 3.0
+   },
+   "GraphSAGE (text graph)": {
+    "MAE": 0.4842,
+    "factor": 3.05
+   },
+   "MLP (same features, no graph)": {
+    "MAE": 0.4839,
+    "factor": 3.05
+   },
+   "mean CatBoost + GraphSAGE": {
+    "MAE": 0.4606,
+    "factor": 2.89
+   },
+   "mean CatBoost + MLP (control)": {
+    "MAE": 0.4646,
+    "factor": 2.91
+   }
+  }
+ }
+}

@@ -46,10 +46,11 @@ def main():
     import pandas as pd
     pd.concat([pd.DataFrame({"platform": p, "y": r[1], "pred": r[2]}) for p, r in res.items()]).to_csv(ROOT / "data/processed/results_b_preds.csv", index=False)
     (ROOT / "data/processed/results_b_numbers.json").write_text(json.dumps({"results B": out}, indent=1))
-    T = {"en": ("Trained only on X and YouTube: typical error ×2.43 on Facebook, ×2.65 on Instagram",
+    fb_f, ig_f = out["facebook"]["factor"], out["instagram"]["factor"]
+    T = {"en": (f"Trained only on X and YouTube: typical error ×{fb_f:.2f} on Facebook, ×{ig_f:.2f} on Instagram",
                 "Each dot is one post; the model never saw this platform. Band: prediction within ×2.",
                 "true views (our read)", "predicted views", "typical error", "within ×2: {w} of posts", "posts"),
-         "pl": ("Uczony tylko na X i YouTube: błąd ×2,43 na Facebooku, ×2,65 na Instagramie",
+         "pl": (f"Uczony tylko na X i YouTube: błąd ×{fb_f:.2f} na Facebooku, ×{ig_f:.2f} na Instagramie".replace(".", ","),
                 "Każda kropka to jeden post; model nie widział tej platformy. Pas: oszacowanie w granicach ×2.",
                 "prawdziwe wyświetlenia (nasz odczyt)", "oszacowane wyświetlenia", "typowy błąd", "w granicach ×2: {w} postów", "postów")}
     for lang in ["en", "pl"]: ra.figure(res, lang, plats=["facebook", "instagram"], name="results_b", T=T[lang])

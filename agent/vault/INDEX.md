@@ -239,3 +239,7 @@ One card per experiment. Generated index; do not edit by hand (run `python src/a
 | E233 | finding | Are the export X views or our read wrong, and are YouTube zero likes real? | [E233](E233.md) |
 | E223 | finding | Do our FB / IG post owners have the same account on YouTube or X? | [E223](E223.md) |
 | E224 | finding | Is a mention really about its brand? | [E224](E224.md) |
+| E237 | finding | Model families and foundation models on strict brand+author+text folds | [E237](E237.md) |
+| E241 | finding | Fair Brand24 comparison: zero-reach rows vs non-zero and reaction freshness | [E241](E241.md) |
+| E242 | finding | Does cross-platform author history (YouTube -> X) cut X MAE? | [E242](E242.md) |
+| E243 | finding | Multi-language check (B26) and monthly brand totals (B25) | [E243](E243.md) |

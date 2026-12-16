@@ -1,0 +1,223 @@
+{
+ "multilanguage_b26": {
+  "tiktok": {
+   "en": {
+    "posts": 2343,
+    "brands": 265,
+    "MAE": 0.271,
+    "CI": [
+     0.259,
+     0.284
+    ],
+    "factor": 1.87,
+    "median_bias_under_pos": -0.001,
+    "within_x2": 0.666
+   },
+   "non_en": {
+    "posts": 148,
+    "brands": 64,
+    "MAE": 0.3,
+    "CI": [
+     0.255,
+     0.345
+    ],
+    "factor": 2.0,
+    "median_bias_under_pos": 0.043,
+    "within_x2": 0.649
+   },
+   "non_en_share": 0.059
+  },
+  "youtube": {
+   "en": {
+    "posts": 2367,
+    "brands": 271,
+    "MAE": 0.46,
+    "CI": [
+     0.438,
+     0.485
+    ],
+    "factor": 2.88,
+    "median_bias_under_pos": -0.02,
+    "within_x2": 0.434
+   },
+   "non_en": {
+    "posts": 74,
+    "brands": 18,
+    "MAE": 0.546,
+    "CI": [
+     0.454,
+     0.645
+    ],
+    "factor": 3.52,
+    "median_bias_under_pos": 0.063,
+    "within_x2": 0.378
+   },
+   "non_en_share": 0.03,
+   "polish_pl": {
+    "posts": 29,
+    "brands": 3,
+    "MAE": 0.575,
+    "CI": [
+     0.275,
+     0.676
+    ],
+    "factor": 3.76,
+    "median_bias_under_pos": 0.088,
+    "within_x2": 0.414
+   }
+  },
+  "twitter": {
+   "en": {
+    "posts": 1775,
+    "brands": 250,
+    "MAE": 0.483,
+    "CI": [
+     0.463,
+     0.503
+    ],
+    "factor": 3.04,
+    "median_bias_under_pos": 0.001,
+    "within_x2": 0.395
+   },
+   "non_en": {
+    "posts": 28,
+    "brands": 7,
+    "MAE": 0.421,
+    "CI": [
+     0.241,
+     0.533
+    ],
+    "factor": 2.63,
+    "median_bias_under_pos": 0.053,
+    "within_x2": 0.464
+   },
+   "non_en_share": 0.016
+  },
+  "facebook": {
+   "en": {
+    "posts": 321,
+    "brands": 18,
+    "MAE": 0.346,
+    "CI": [
+     0.286,
+     0.437
+    ],
+    "factor": 2.22,
+    "median_bias_under_pos": 0.047,
+    "within_x2": 0.567
+   },
+   "non_en": {
+    "posts": 81,
+    "brands": 12,
+    "MAE": 0.54,
+    "CI": [
+     0.354,
+     0.662
+    ],
+    "factor": 3.47,
+    "median_bias_under_pos": 0.315,
+    "within_x2": 0.358
+   },
+   "non_en_share": 0.201,
+   "polish_pl": {
+    "posts": 43,
+    "brands": 6,
+    "MAE": 0.644,
+    "CI": [
+     0.24,
+     0.756
+    ],
+    "factor": 4.41,
+    "median_bias_under_pos": 0.562,
+    "within_x2": 0.279
+   }
+  },
+  "instagram": {
+   "en": {
+    "posts": 415,
+    "brands": 8,
+    "MAE": 0.415,
+    "CI": [
+     0.373,
+     0.472
+    ],
+    "factor": 2.6,
+    "median_bias_under_pos": 0.192,
+    "within_x2": 0.455
+   },
+   "non_en": {
+    "posts": 227,
+    "brands": 7,
+    "MAE": 0.472,
+    "CI": [
+     0.417,
+     0.534
+    ],
+    "factor": 2.96,
+    "median_bias_under_pos": 0.4,
+    "within_x2": 0.3
+   },
+   "non_en_share": 0.354,
+   "polish_pl": {
+    "posts": 71,
+    "brands": 4,
+    "MAE": 0.454,
+    "CI": [
+     0.226,
+     0.488
+    ],
+    "factor": 2.84,
+    "median_bias_under_pos": 0.416,
+    "within_x2": 0.324
+   }
+  }
+ },
+ "monthly_brand_totals_b25": {
+  "tiktok": {
+   "brand_months_ge5": 392,
+   "unique_brands": 229,
+   "median_posts_per_brand_month": 5,
+   "uncalibrated_MAE": 0.23,
+   "uncalibrated_factor": 1.7,
+   "uncalibrated_median_bias": 0.056,
+   "calibrated_MAE": 0.225,
+   "calibrated_factor": 1.68,
+   "calibrated_within_x2": 0.755,
+   "conformal_80_coverage": 0.791,
+   "conformal_80_half_width_factor": 2.23,
+   "mean_monthly_kendall_tau": 0.758
+  },
+  "youtube": {
+   "brand_months_ge5": 324,
+   "unique_brands": 204,
+   "median_posts_per_brand_month": 5,
+   "uncalibrated_MAE": 0.332,
+   "uncalibrated_factor": 2.15,
+   "uncalibrated_median_bias": 0.103,
+   "calibrated_MAE": 0.317,
+   "calibrated_factor": 2.07,
+   "calibrated_within_x2": 0.633,
+   "conformal_80_coverage": 0.818,
+   "conformal_80_half_width_factor": 2.82,
+   "mean_monthly_kendall_tau": 0.678
+  },
+  "twitter": {
+   "brand_months_ge5": 232,
+   "unique_brands": 177,
+   "median_posts_per_brand_month": 5,
+   "uncalibrated_MAE": 0.407,
+   "uncalibrated_factor": 2.55,
+   "uncalibrated_median_bias": 0.21,
+   "calibrated_MAE": 0.37,
+   "calibrated_factor": 2.35,
+   "calibrated_within_x2": 0.496,
+   "conformal_80_coverage": 0.78,
+   "conformal_80_half_width_factor": 3.57,
+   "mean_monthly_kendall_tau": 0.562,
+   "b24_reach_MAE": 1.016,
+   "b24_reach_factor": 10.39,
+   "b24_reach_within_x2": 0.069,
+   "b24_reach_median_ratio_b24_over_true": 11.36
+  }
+ }
+}

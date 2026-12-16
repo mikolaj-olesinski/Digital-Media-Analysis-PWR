@@ -51,7 +51,7 @@ def main():
                     "Model nie widział platformy docelowej: ridge uczony na pozostałych czterech. Wiersze: prawdziwy przedział, kolumny: oszacowany; przekątna = recall.",
                     ["<1 tys.", "1–10 tys.", ">10 tys."], "prawdziwe", "oszacowane", "trafność", "zgadywanie", "zrównoważona")}[lang]
         acc = [out[p]["balanced accuracy"] for p in P if p != "twitter"]; xa = round(out["twitter"]["balanced accuracy"] * 100)
-        fig, ax = plt.subplots(1, 5, figsize=(11.5, 3.9), gridspec_kw={"wspace": .14}); fig.patch.set_facecolor(SURF)
+        fig, ax = plt.subplots(1, 5, figsize=(12.6, 4.0), gridspec_kw={"wspace": .20}); fig.patch.set_facecolor(SURF)
         for a, p in zip(ax, P):
             C = M[p]; R = C / C.sum(1, keepdims=True).clip(1)
             cmap = LinearSegmentedColormap.from_list("c", ["#f4f3ef", COL[p]])
@@ -69,8 +69,8 @@ def main():
             tag = {"pl": "uczony na pozostałych czterech", "en": "trained on the other four"}[lang]
             f1 = f"{s['macro F1']:.2f}".replace(".", "," if lang == "pl" else ".")
             a.text(0, 1.30, LAB[p], transform=a.transAxes, fontsize=13, color=COL[p], fontweight="bold")
-            a.text(0, 1.17, f"{T[5]} {dec(s['accuracy'])} · {T[7]} {dec(s['balanced accuracy'])}", transform=a.transAxes, fontsize=9.5, color=INK)
-            a.text(0, 1.05, f"F1 {f1} · {T[6]}: {dec(s['majority baseline'])} / {dec(s['balanced accuracy, majority baseline'])}", transform=a.transAxes, fontsize=9, color="#6f6e69")
+            a.text(0, 1.17, f"{T[5]} {dec(s['accuracy'])} · {T[7]} {dec(s['balanced accuracy'])}", transform=a.transAxes, fontsize=8.3, color=INK)
+            a.text(0, 1.05, f"F1 {f1} · {T[6]}: {dec(s['majority baseline'])} / {dec(s['balanced accuracy, majority baseline'])}", transform=a.transAxes, fontsize=8.0, color="#6f6e69")
         title = T[0].format(lo=round(min(acc) * 100), hi=round(max(acc) * 100), x=xa)
         fig.text(.125, 1.13, title, fontsize=13.5, fontweight="bold", color=INK); fig.text(.125, 1.07, T[1], fontsize=9.5, color=MUTED)
         fig.savefig(ROOT / "figures" / f"preprint_bins_{lang}.png", dpi=170, bbox_inches="tight", facecolor=SURF); plt.close(fig)
