@@ -1,0 +1,857 @@
+{
+ "experiment": "E244",
+ "description": "Data Observability: silent-zero scraper anomaly monitor and view-estimation recovery ladder",
+ "audit": {
+  "platforms": {
+   "tiktok": {
+    "n": 2500,
+    "status": "PASS",
+    "likes_zero_rate": 0.0404,
+    "likes_zero_given_views_1k": 0.0,
+    "likes_zero_given_views_1k_counts": [
+     0,
+     1031
+    ],
+    "likes_zero_given_views_10k": 0.0,
+    "likes_zero_given_views_10k_counts": [
+     0,
+     344
+    ],
+    "comments_zero_given_likes_100": 0.0402,
+    "comments_zero_given_likes_100_counts": [
+     28,
+     697
+    ],
+    "likes_zero_given_comments_pos": 0.0012,
+    "likes_zero_given_comments_pos_counts": [
+     2,
+     1656
+    ],
+    "likes_zero_given_shares_pos": 0.004,
+    "likes_zero_given_followers_10k": 0.0131,
+    "view_count_na_rate": 0.0,
+    "comments_na_rate": 0.0,
+    "followers_na_rate": 0.0028,
+    "reach_zero_rate": 0.0036,
+    "median_crawl_lag_days": 35.8,
+    "median_views_per_like": 24.8,
+    "checks": [
+     {
+      "rule": "likes==0 | views>=1k",
+      "rate": 0.0,
+      "flagged": 0,
+      "denom": 1031,
+      "severity": "PASS"
+     },
+     {
+      "rule": "comments==0 | likes>=100",
+      "rate": 0.0402,
+      "flagged": 28,
+      "denom": 697,
+      "severity": "PASS"
+     },
+     {
+      "rule": "likes==0 | comments>0",
+      "rate": 0.0012,
+      "flagged": 2,
+      "denom": 1656,
+      "severity": "PASS"
+     },
+     {
+      "rule": "b24_reach==0",
+      "rate": 0.0036,
+      "flagged": 9,
+      "denom": 2500,
+      "severity": "PASS"
+     },
+     {
+      "rule": "view_count NaN",
+      "rate": 0.0,
+      "flagged": 0,
+      "denom": 2500,
+      "severity": "PASS"
+     }
+    ]
+   },
+   "youtube": {
+    "n": 2500,
+    "status": "ALERT",
+    "likes_zero_rate": 0.2564,
+    "likes_zero_given_views_1k": 0.1961,
+    "likes_zero_given_views_1k_counts": [
+     179,
+     913
+    ],
+    "likes_zero_given_views_10k": 0.1181,
+    "likes_zero_given_views_10k_counts": [
+     34,
+     288
+    ],
+    "comments_zero_given_likes_100": 0.054,
+    "comments_zero_given_likes_100_counts": [
+     27,
+     500
+    ],
+    "likes_zero_given_comments_pos": 0.0331,
+    "likes_zero_given_comments_pos_counts": [
+     39,
+     1177
+    ],
+    "likes_zero_given_shares_pos": null,
+    "likes_zero_given_followers_10k": 0.246,
+    "view_count_na_rate": 0.0108,
+    "comments_na_rate": 0.0948,
+    "followers_na_rate": 0.0024,
+    "reach_zero_rate": 0.0152,
+    "median_crawl_lag_days": 24.6,
+    "median_views_per_like": 22.2,
+    "checks": [
+     {
+      "rule": "likes==0 | views>=1k",
+      "rate": 0.1961,
+      "flagged": 179,
+      "denom": 913,
+      "severity": "ALERT"
+     },
+     {
+      "rule": "comments==0 | likes>=100",
+      "rate": 0.054,
+      "flagged": 27,
+      "denom": 500,
+      "severity": "PASS"
+     },
+     {
+      "rule": "likes==0 | comments>0",
+      "rate": 0.0331,
+      "flagged": 39,
+      "denom": 1177,
+      "severity": "WARN"
+     },
+     {
+      "rule": "b24_reach==0",
+      "rate": 0.0152,
+      "flagged": 38,
+      "denom": 2500,
+      "severity": "PASS"
+     },
+     {
+      "rule": "view_count NaN",
+      "rate": 0.0108,
+      "flagged": 27,
+      "denom": 2500,
+      "severity": "PASS"
+     }
+    ]
+   },
+   "twitter": {
+    "n": 2500,
+    "status": "ALERT",
+    "likes_zero_rate": 0.696,
+    "likes_zero_given_views_1k": 0.0714,
+    "likes_zero_given_views_1k_counts": [
+     7,
+     98
+    ],
+    "likes_zero_given_views_10k": 0.0,
+    "likes_zero_given_views_10k_counts": [
+     0,
+     14
+    ],
+    "comments_zero_given_likes_100": 0.1053,
+    "comments_zero_given_likes_100_counts": [
+     2,
+     19
+    ],
+    "likes_zero_given_comments_pos": 0.3383,
+    "likes_zero_given_comments_pos_counts": [
+     136,
+     402
+    ],
+    "likes_zero_given_shares_pos": 0.1073,
+    "likes_zero_given_followers_10k": 0.5328,
+    "view_count_na_rate": 0.2536,
+    "comments_na_rate": 0.6856,
+    "followers_na_rate": 0.0,
+    "reach_zero_rate": 0.1116,
+    "median_crawl_lag_days": 29.6,
+    "median_views_per_like": 34.0,
+    "checks": [
+     {
+      "rule": "likes==0 | views>=1k",
+      "rate": 0.0714,
+      "flagged": 7,
+      "denom": 98,
+      "severity": "WARN"
+     },
+     {
+      "rule": "comments==0 | likes>=100",
+      "rate": 0.1053,
+      "flagged": 2,
+      "denom": 19,
+      "severity": "PASS"
+     },
+     {
+      "rule": "likes==0 | comments>0",
+      "rate": 0.3383,
+      "flagged": 136,
+      "denom": 402,
+      "severity": "ALERT"
+     },
+     {
+      "rule": "b24_reach==0",
+      "rate": 0.1116,
+      "flagged": 279,
+      "denom": 2500,
+      "severity": "WARN"
+     },
+     {
+      "rule": "view_count NaN",
+      "rate": 0.2536,
+      "flagged": 634,
+      "denom": 2500,
+      "severity": "ALERT"
+     }
+    ]
+   },
+   "facebook": {
+    "n": 2500,
+    "status": "ALERT",
+    "likes_zero_rate": 0.298,
+    "likes_zero_given_views_1k": null,
+    "likes_zero_given_views_1k_counts": [
+     0,
+     0
+    ],
+    "likes_zero_given_views_10k": null,
+    "likes_zero_given_views_10k_counts": [
+     0,
+     0
+    ],
+    "comments_zero_given_likes_100": 0.9606,
+    "comments_zero_given_likes_100_counts": [
+     268,
+     279
+    ],
+    "likes_zero_given_comments_pos": 0.129,
+    "likes_zero_given_comments_pos_counts": [
+     4,
+     31
+    ],
+    "likes_zero_given_shares_pos": 0.0713,
+    "likes_zero_given_followers_10k": 0.1953,
+    "view_count_na_rate": 1.0,
+    "comments_na_rate": 0.0,
+    "followers_na_rate": 0.274,
+    "reach_zero_rate": 0.0888,
+    "median_crawl_lag_days": 18.7,
+    "median_views_per_like": null,
+    "checks": [
+     {
+      "rule": "comments==0 | likes>=100",
+      "rate": 0.9606,
+      "flagged": 268,
+      "denom": 279,
+      "severity": "ALERT"
+     },
+     {
+      "rule": "likes==0 | comments>0",
+      "rate": 0.129,
+      "flagged": 4,
+      "denom": 31,
+      "severity": "ALERT"
+     },
+     {
+      "rule": "b24_reach==0",
+      "rate": 0.0888,
+      "flagged": 222,
+      "denom": 2500,
+      "severity": "WARN"
+     }
+    ]
+   },
+   "instagram": {
+    "n": 2500,
+    "status": "ALERT",
+    "likes_zero_rate": 0.4612,
+    "likes_zero_given_views_1k": null,
+    "likes_zero_given_views_1k_counts": [
+     0,
+     0
+    ],
+    "likes_zero_given_views_10k": null,
+    "likes_zero_given_views_10k_counts": [
+     0,
+     0
+    ],
+    "comments_zero_given_likes_100": 0.1081,
+    "comments_zero_given_likes_100_counts": [
+     8,
+     74
+    ],
+    "likes_zero_given_comments_pos": 0.1355,
+    "likes_zero_given_comments_pos_counts": [
+     68,
+     502
+    ],
+    "likes_zero_given_shares_pos": null,
+    "likes_zero_given_followers_10k": 0.0989,
+    "view_count_na_rate": 1.0,
+    "comments_na_rate": 0.0,
+    "followers_na_rate": 0.918,
+    "reach_zero_rate": 0.434,
+    "median_crawl_lag_days": 21.1,
+    "median_views_per_like": null,
+    "checks": [
+     {
+      "rule": "comments==0 | likes>=100",
+      "rate": 0.1081,
+      "flagged": 8,
+      "denom": 74,
+      "severity": "PASS"
+     },
+     {
+      "rule": "likes==0 | comments>0",
+      "rate": 0.1355,
+      "flagged": 68,
+      "denom": 502,
+      "severity": "ALERT"
+     },
+     {
+      "rule": "b24_reach==0",
+      "rate": 0.434,
+      "flagged": 1085,
+      "denom": 2500,
+      "severity": "ALERT"
+     }
+    ]
+   }
+  },
+  "timeline_2026_04_to_08": {
+   "youtube": [
+    {
+     "month": "2026-04",
+     "n": 242,
+     "view_na_rate": 0.0124,
+     "likes_zero_rate": 0.2893,
+     "likes_zero_given_v1k": 0.2589,
+     "comments_zero_rate": 0.4711,
+     "comments_na_rate": 0.0331,
+     "reach_zero_rate": 0.0124,
+     "median_vpl": 28.5
+    },
+    {
+     "month": "2026-05",
+     "n": 425,
+     "view_na_rate": 0.0,
+     "likes_zero_rate": 0.3294,
+     "likes_zero_given_v1k": 0.2073,
+     "comments_zero_rate": 0.4753,
+     "comments_na_rate": 0.0306,
+     "reach_zero_rate": 0.0,
+     "median_vpl": 25.4
+    },
+    {
+     "month": "2026-06",
+     "n": 436,
+     "view_na_rate": 0.0,
+     "likes_zero_rate": 0.3555,
+     "likes_zero_given_v1k": 0.3211,
+     "comments_zero_rate": 0.5344,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.0023,
+     "median_vpl": 26.0
+    },
+    {
+     "month": "2026-07",
+     "n": 570,
+     "view_na_rate": 0.0018,
+     "likes_zero_rate": 0.2702,
+     "likes_zero_given_v1k": 0.1859,
+     "comments_zero_rate": 0.4491,
+     "comments_na_rate": 0.0649,
+     "reach_zero_rate": 0.0263,
+     "median_vpl": 18.8
+    },
+    {
+     "month": "2026-08",
+     "n": 607,
+     "view_na_rate": 0.0198,
+     "likes_zero_rate": 0.1334,
+     "likes_zero_given_v1k": 0.0559,
+     "comments_zero_rate": 0.3147,
+     "comments_na_rate": 0.2191,
+     "reach_zero_rate": 0.0181,
+     "median_vpl": 16.4
+    }
+   ],
+   "twitter": [
+    {
+     "month": "2026-04",
+     "n": 305,
+     "view_na_rate": 0.7574,
+     "likes_zero_rate": 0.8426,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.0098,
+     "comments_na_rate": 0.9443,
+     "reach_zero_rate": 0.1049,
+     "median_vpl": 45.0
+    },
+    {
+     "month": "2026-05",
+     "n": 526,
+     "view_na_rate": 0.1616,
+     "likes_zero_rate": 0.7148,
+     "likes_zero_given_v1k": 0.0,
+     "comments_zero_rate": 0.0114,
+     "comments_na_rate": 0.8251,
+     "reach_zero_rate": 0.1122,
+     "median_vpl": 28.4
+    },
+    {
+     "month": "2026-06",
+     "n": 475,
+     "view_na_rate": 0.2105,
+     "likes_zero_rate": 0.6884,
+     "likes_zero_given_v1k": 0.15,
+     "comments_zero_rate": 0.0295,
+     "comments_na_rate": 0.8084,
+     "reach_zero_rate": 0.1074,
+     "median_vpl": 43.2
+    },
+    {
+     "month": "2026-07",
+     "n": 572,
+     "view_na_rate": 0.1538,
+     "likes_zero_rate": 0.6486,
+     "likes_zero_given_v1k": 0.0625,
+     "comments_zero_rate": 0.1713,
+     "comments_na_rate": 0.6416,
+     "reach_zero_rate": 0.0997,
+     "median_vpl": 39.0
+    },
+    {
+     "month": "2026-08",
+     "n": 417,
+     "view_na_rate": 0.036,
+     "likes_zero_rate": 0.6451,
+     "likes_zero_given_v1k": 0.0833,
+     "comments_zero_rate": 0.5228,
+     "comments_na_rate": 0.2758,
+     "reach_zero_rate": 0.1247,
+     "median_vpl": 28.0
+    }
+   ],
+   "tiktok": [
+    {
+     "month": "2026-04",
+     "n": 310,
+     "view_na_rate": 0.0,
+     "likes_zero_rate": 0.0097,
+     "likes_zero_given_v1k": 0.0,
+     "comments_zero_rate": 0.2774,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.0,
+     "median_vpl": 25.2
+    },
+    {
+     "month": "2026-05",
+     "n": 541,
+     "view_na_rate": 0.0,
+     "likes_zero_rate": 0.0314,
+     "likes_zero_given_v1k": 0.0,
+     "comments_zero_rate": 0.3549,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.0018,
+     "median_vpl": 25.8
+    },
+    {
+     "month": "2026-06",
+     "n": 501,
+     "view_na_rate": 0.0,
+     "likes_zero_rate": 0.0619,
+     "likes_zero_given_v1k": 0.0,
+     "comments_zero_rate": 0.3393,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.002,
+     "median_vpl": 25.2
+    },
+    {
+     "month": "2026-07",
+     "n": 523,
+     "view_na_rate": 0.0,
+     "likes_zero_rate": 0.0402,
+     "likes_zero_given_v1k": 0.0,
+     "comments_zero_rate": 0.3767,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.0038,
+     "median_vpl": 24.1
+    },
+    {
+     "month": "2026-08",
+     "n": 389,
+     "view_na_rate": 0.0,
+     "likes_zero_rate": 0.0411,
+     "likes_zero_given_v1k": 0.0,
+     "comments_zero_rate": 0.3239,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.0026,
+     "median_vpl": 22.7
+    }
+   ],
+   "facebook": [
+    {
+     "month": "2026-04",
+     "n": 107,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.2617,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.9813,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.0,
+     "median_vpl": null
+    },
+    {
+     "month": "2026-05",
+     "n": 155,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.3484,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.9806,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.0129,
+     "median_vpl": null
+    },
+    {
+     "month": "2026-06",
+     "n": 148,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.2095,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.9797,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.027,
+     "median_vpl": null
+    },
+    {
+     "month": "2026-07",
+     "n": 111,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.2793,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.991,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.018,
+     "median_vpl": null
+    },
+    {
+     "month": "2026-08",
+     "n": 105,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.3048,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 1.0,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.0095,
+     "median_vpl": null
+    }
+   ],
+   "instagram": [
+    {
+     "month": "2026-04",
+     "n": 103,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.3981,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.7767,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.3592,
+     "median_vpl": null
+    },
+    {
+     "month": "2026-05",
+     "n": 105,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.4571,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.6762,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.419,
+     "median_vpl": null
+    },
+    {
+     "month": "2026-06",
+     "n": 109,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.4495,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.7982,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.4128,
+     "median_vpl": null
+    },
+    {
+     "month": "2026-07",
+     "n": 143,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.4965,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.7832,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.4336,
+     "median_vpl": null
+    },
+    {
+     "month": "2026-08",
+     "n": 117,
+     "view_na_rate": 1.0,
+     "likes_zero_rate": 0.2906,
+     "likes_zero_given_v1k": null,
+     "comments_zero_rate": 0.7778,
+     "comments_na_rate": 0.0,
+     "reach_zero_rate": 0.265,
+     "median_vpl": null
+    }
+   ]
+  },
+  "alerts": [
+   {
+    "platform": "youtube",
+    "check": "likes==0 | views>=1k",
+    "rate": 0.1961,
+    "count": 179,
+    "denom": 913,
+    "severity": "ALERT"
+   },
+   {
+    "platform": "youtube",
+    "check": "likes==0 | comments>0",
+    "rate": 0.0331,
+    "count": 39,
+    "denom": 1177,
+    "severity": "WARN"
+   },
+   {
+    "platform": "twitter",
+    "check": "likes==0 | views>=1k",
+    "rate": 0.0714,
+    "count": 7,
+    "denom": 98,
+    "severity": "WARN"
+   },
+   {
+    "platform": "twitter",
+    "check": "likes==0 | comments>0",
+    "rate": 0.3383,
+    "count": 136,
+    "denom": 402,
+    "severity": "ALERT"
+   },
+   {
+    "platform": "twitter",
+    "check": "b24_reach==0",
+    "rate": 0.1116,
+    "count": 279,
+    "denom": 2500,
+    "severity": "WARN"
+   },
+   {
+    "platform": "twitter",
+    "check": "view_count NaN",
+    "rate": 0.2536,
+    "count": 634,
+    "denom": 2500,
+    "severity": "ALERT"
+   },
+   {
+    "platform": "facebook",
+    "check": "comments==0 | likes>=100",
+    "rate": 0.9606,
+    "count": 268,
+    "denom": 279,
+    "severity": "ALERT"
+   },
+   {
+    "platform": "facebook",
+    "check": "likes==0 | comments>0",
+    "rate": 0.129,
+    "count": 4,
+    "denom": 31,
+    "severity": "ALERT"
+   },
+   {
+    "platform": "facebook",
+    "check": "b24_reach==0",
+    "rate": 0.0888,
+    "count": 222,
+    "denom": 2500,
+    "severity": "WARN"
+   },
+   {
+    "platform": "instagram",
+    "check": "likes==0 | comments>0",
+    "rate": 0.1355,
+    "count": 68,
+    "denom": 502,
+    "severity": "ALERT"
+   },
+   {
+    "platform": "instagram",
+    "check": "b24_reach==0",
+    "rate": 0.434,
+    "count": 1085,
+    "denom": 2500,
+    "severity": "ALERT"
+   }
+  ]
+ },
+ "impact": {
+  "verified_false_zeros": {
+   "youtube_all_likes_zero": {
+    "n_export_zero_ok": 569,
+    "n_proven_positive_fresh": 365,
+    "false_zero_rate": 0.6415,
+    "median_fresh_likes_when_pos": 19.0
+   },
+   "youtube_views_ge_1k_likes_zero": {
+    "n_export_zero_ok": 168,
+    "n_proven_positive_fresh": 146,
+    "false_zero_rate": 0.869,
+    "median_fresh_likes_when_pos": 79.5
+   },
+   "youtube_followers_ge_10k_likes_zero": {
+    "n_export_zero_ok": 377,
+    "n_proven_positive_fresh": 272,
+    "false_zero_rate": 0.7215
+   },
+   "facebook_likes_zero": {
+    "n_export_zero_ok": 98,
+    "n_proven_positive_fresh": 77,
+    "false_zero_rate": 0.7857,
+    "median_fresh_likes_when_pos": 5.0
+   },
+   "facebook_comments_zero": {
+    "n_export_zero_ok": 385,
+    "n_proven_positive_fresh": 224,
+    "false_zero_rate": 0.5818,
+    "median_fresh_comments_when_pos": 12.0
+   },
+   "x_likes_zero": {
+    "n_export_zero_ok": 1358,
+    "n_proven_positive_fresh": 335,
+    "false_zero_rate": 0.2467
+   }
+  },
+  "youtube_recovery_ladder": {
+   "n_posts": 2249,
+   "n_brands": 270,
+   "flagged_f10k_share": 0.1596,
+   "all_likes_zero_share": 0.2397,
+   "stages": {
+    "naive_export": {
+     "scrape_cost_pct": 0.0,
+     "mae_all": 0.6123,
+     "factor_all": 4.1,
+     "ci_95_factor": [
+      3.86,
+      4.34
+     ],
+     "mae_flagged_f10k": 1.1527,
+     "factor_flagged_f10k": 14.21,
+     "mae_all_likes_zero": 1.0709,
+     "factor_all_likes_zero": 11.77,
+     "within_x2_all": 0.3575
+    },
+    "null_route_flagged": {
+     "scrape_cost_pct": 0.0,
+     "mae_all": 0.5657,
+     "factor_all": 3.68,
+     "ci_95_factor": [
+      3.48,
+      3.87
+     ],
+     "mae_flagged_f10k": 0.8608,
+     "factor_flagged_f10k": 7.26,
+     "mae_all_likes_zero": 0.8764,
+     "factor_all_likes_zero": 7.52,
+     "within_x2_all": 0.3713
+    },
+    "null_route_all_zeros": {
+     "scrape_cost_pct": 0.0,
+     "mae_all": 0.504,
+     "factor_all": 3.19,
+     "ci_95_factor": [
+      3.03,
+      3.35
+     ],
+     "mae_flagged_f10k": 0.8608,
+     "factor_flagged_f10k": 7.26,
+     "mae_all_likes_zero": 0.8475,
+     "factor_all_likes_zero": 7.04,
+     "within_x2_all": 0.414
+    },
+    "selective_refetch_flagged_16pct": {
+     "scrape_cost_pct": 16.0,
+     "mae_all": 0.4935,
+     "factor_all": 3.11,
+     "ci_95_factor": [
+      2.97,
+      3.27
+     ],
+     "mae_flagged_f10k": 0.6547,
+     "factor_flagged_f10k": 4.52,
+     "mae_all_likes_zero": 0.7434,
+     "factor_all_likes_zero": 5.54,
+     "within_x2_all": 0.4237
+    },
+    "selective_refetch_all_zeros_24pct": {
+     "scrape_cost_pct": 24.0,
+     "mae_all": 0.4678,
+     "factor_all": 2.94,
+     "ci_95_factor": [
+      2.8,
+      3.09
+     ],
+     "mae_flagged_f10k": 0.6652,
+     "factor_flagged_f10k": 4.63,
+     "mae_all_likes_zero": 0.6618,
+     "factor_all_likes_zero": 4.59,
+     "within_x2_all": 0.43
+    },
+    "full_same_moment_refetch_100pct": {
+     "scrape_cost_pct": 100.0,
+     "mae_all": 0.3987,
+     "factor_all": 2.5,
+     "ci_95_factor": [
+      2.4,
+      2.61
+     ],
+     "mae_flagged_f10k": 0.4388,
+     "factor_flagged_f10k": 2.75,
+     "mae_all_likes_zero": 0.4732,
+     "factor_all_likes_zero": 2.97,
+     "within_x2_all": 0.4896
+    }
+   }
+  },
+  "facebook_transfer_ladder": {
+   "n_posts": 402,
+   "likes_zero_share": 0.2438,
+   "stale_export_all": {
+    "mae": 0.8306,
+    "factor": 6.77
+   },
+   "selective_refetch_zeros_24pct": {
+    "mae": 0.6358,
+    "factor": 4.32
+   },
+   "fresh_likes_dead_comments": {
+    "mae": 0.419,
+    "factor": 2.62
+   },
+   "full_fresh_likes_and_comments": {
+    "mae": 0.3853,
+    "factor": 2.43
+   }
+  }
+ }
+}

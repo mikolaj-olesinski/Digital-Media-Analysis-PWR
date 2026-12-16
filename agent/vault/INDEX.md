@@ -243,3 +243,4 @@ One card per experiment. Generated index; do not edit by hand (run `python src/a
 | E241 | finding | Fair Brand24 comparison: zero-reach rows vs non-zero and reaction freshness | [E241](E241.md) |
 | E242 | finding | Does cross-platform author history (YouTube -> X) cut X MAE? | [E242](E242.md) |
 | E243 | finding | Multi-language check (B26) and monthly brand totals (B25) | [E243](E243.md) |
+| E244 | finding | Data observability: silent-zero scraper monitor & recovery ladder | [E244](E244.md) |

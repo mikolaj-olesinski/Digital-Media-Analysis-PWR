@@ -2896,5 +2896,17 @@
   "paths": [
    "src/multilang_monthly.py"
   ]
+ },
+ {
+  "id": "E244",
+  "date": "2026-12-16",
+  "question": "Data observability: silent-zero scraper monitor & recovery ladder",
+  "setup": "Cross-field parser-health CLI (`--audit`), monthly outage timeline, ground-truth false-zero verification (2,297 YT, 402 FB), and 0%-cost null routing vs selective re-fetch view MAE",
+  "result": "Catches YT Jun 2026 silent-zero peak (32.1% likes=0 at views>=1k, 86.9% proven false zeros) and 96.1% dead FB comments (TT 0.0%); null routing cuts YT flagged error x14.2->x7.3 (0% scrape), selective re-fetch (24%) cuts YT x4.10->x2.94 and FB x6.77->x4.32 (fresh x2.43)",
+  "type": "finding",
+  "where": "`src/scraper_observability.py`",
+  "paths": [
+   "src/scraper_observability.py"
+  ]
  }
 ]
